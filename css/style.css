@@ -38,7 +38,7 @@ em { font-style: normal; }
 
 /* 페이징 : < 01 — 03 > (gap 12, 화살표 6×12) */
 .paging { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px; font-weight: 500; line-height: normal; }
-.paging-now { display: inline-block; transition: opacity .22s ease, filter .22s ease; }
+.paging-now { display: inline-block; transition: opacity .12s ease, filter .12s ease; }
 .paging-now.is-swap { opacity: 0; filter: blur(4px); }
 .paging-btn { position: relative; width: 6px; height: 12px; flex: none; }
 .paging-btn img { position: absolute; left: -1px; top: -1px; width: 8px; height: 14px; }
@@ -50,7 +50,10 @@ em { font-style: normal; }
 .paging.is-light .paging-total { color: #666; }
 
 .btn-more { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 25px; border-radius: 25px; background: rgba(255,255,255,.2); color: #fff; font-size: 20px; font-weight: 500; line-height: 36px; white-space: nowrap; }
-.btn-more img { width: 8px; height: 14px; }
+.btn-more img { width: 8px; height: 14px; transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.btn-more { transition: background-color .3s ease; }
+.btn-more:hover, .btn-more:focus-visible { background: var(--purple); } /* 불투명 보라 */
+.btn-more:hover img, .btn-more:focus-visible img { transform: translateX(5px); }
 .tag-list { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .tag-list li { display: flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 15px; font-size: 16px; font-weight: 500; border: 1px solid #000; white-space: nowrap; }
 
@@ -96,10 +99,10 @@ em { font-style: normal; }
 .visual-paging-bar { position: relative; overflow: hidden; width: 60px; height: 2px; background: rgba(255,255,255,.2); }
 .visual-paging-bar:first-child { border-radius: 2px 0 0 2px; }
 .visual-paging-bar:last-child { border-radius: 0 2px 2px 0; }
-/* 채워진 바 끝은 기본적으로 약하게 밝고(#8c87ff), 진행 중인 바는 ::after 로 더 밝게(#c9c6ff) 덧입혀 다 채운 뒤 다음으로 넘어가면 서서히 어두워진다 */
-.visual-paging-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--purple-light) 0%, var(--purple-light) 55%, #8c87ff 100%); transform: scaleX(0); transform-origin: 0 50%; }
-.visual-paging-bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(201,198,255,0) 0%, rgba(201,198,255,0) 55%, #c9c6ff 100%); opacity: 1; transition: opacity .6s ease; }
-.visual-paging-bar.is-done i::after { opacity: 0; }
+/* 로딩바는 단색(--purple-light) */
+.visual-paging-bar i { position: absolute; inset: 0; background: var(--purple-light); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s ease; }
+/* 다음 슬라이드로 넘어가면 이전 바는 왼쪽 끝부터 오른쪽으로 짧아진다(기준점을 오른쪽으로 옮겨 줄어듦). 다시 채울 때는 왼쪽 기준으로 복귀 */
+.visual-paging-bar.is-reset i { transform-origin: 100% 50%; transition: transform var(--visual-dur, 5s) linear; } /* 다음 바가 채워지는 속도와 같게 줄어들어, 같은 길이의 바가 오른쪽으로 이동하는 것처럼 보임 */
 .visual-paging-bar.is-done i { transform: scaleX(1); }
 .visual-paging-bar.is-active i { animation: visual-fill var(--visual-dur, 5s) linear forwards; }
 .visual-paging-count { display: flex; align-items: center; gap: 10px; padding: 0 20px; white-space: nowrap; }
@@ -125,7 +128,7 @@ em { font-style: normal; }
 	@keyframes visual-fade { from { opacity: 0; } to { opacity: 1; } }
 }
 /* 화면이 1920보다 좁아지면 영상도 DK 패널과의 간격(115px)을 유지하며 왼쪽으로 이동하고, 가장 긴 텍스트 줄(우측 끝 860px)에 심볼이 닿기 전(박스 left 790px, 심볼은 박스 안쪽 약 91px부터)에 멈춘다. */
-.visual-video { position: absolute; left: max(790px, min(925px, calc(100% - 615px))); top: 50px; width: 500px; height: 500px; pointer-events: none; }
+.visual-video { position: absolute; left: max(720px, min(925px, calc(100% - 615px))); top: 50px; width: 500px; height: 500px; pointer-events: none; }
 .visual-video video { width: 100%; height: 100%; object-fit: contain; }
 .visual-video video.is-blend { mix-blend-mode: screen; }
 .visual-video { position: absolute; }
@@ -233,11 +236,11 @@ em { font-style: normal; }
 .award-paging { position: absolute; left: 50%; top: 855px; transform: translateX(-50%); }
 /* 슬라이드 전환 (ancors.co.kr 중간 영역 참고): 기존 것은 블러+투명으로 사라지고, 뒷배경 큰 글씨 → 위 오브젝트 → 아래 내용 순으로 블러에서 선명해지며 등장 */
 .award-img { --d: 0; } .award-tags { --d: 1; } .award-name { --d: 2; } .award-desc { --d: 3; }
-.award-slide.is-active .award-img { animation: award-obj-in .9s cubic-bezier(.22, 1, .36, 1) both; animation-delay: .35s; }
-.award-slide.is-active .award-tags, .award-slide.is-active .award-name, .award-slide.is-active .award-desc { animation: award-in .9s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--d) * .14s + .55s); }
+.award-slide.is-active .award-img { animation: award-obj-in .55s cubic-bezier(.22, 1, .36, 1) both; animation-delay: .2s; }
+.award-slide.is-active .award-tags, .award-slide.is-active .award-name, .award-slide.is-active .award-desc { animation: award-in .55s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--d) * .1s + .35s); }
 .award-slide.is-leaving .award-img, .award-slide.is-leaving .award-tags, .award-slide.is-leaving .award-name, .award-slide.is-leaving .award-desc { animation: award-out .45s ease both; }
 .award:not(.is-started) .award-title { opacity: 0; }
-.award-title.is-in { animation: award-title-in 1.2s cubic-bezier(.22, 1, .36, 1) both; }
+.award-title.is-in { animation: award-title-in .7s cubic-bezier(.22, 1, .36, 1) both; }
 .award-title.is-out { animation: award-out .45s ease both; }
 @keyframes award-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(14px); } }
 @keyframes award-title-in { from { opacity: 0; filter: blur(30px); } to { opacity: 1; filter: blur(0); } }
@@ -353,12 +356,19 @@ em { font-style: normal; }
 .service-menu-arrow img { position: absolute; left: 50%; top: 50%; width: 18.5px; height: 11px; transform: translate(-50%, -50%) rotate(-90deg); }
 .service-more { position: absolute; left: calc(100% - 683px); bottom: 111px; width: max-content; min-width: 519px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
 .service-descs { display: grid; }
-.service-desc { grid-area: 1 / 1; font-size: 24px; line-height: 36px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .35s; }
-.service-desc.is-active { opacity: 1; visibility: visible; }
+.service-desc { grid-area: 1 / 1; font-size: 24px; line-height: 36px; font-weight: 500; white-space: nowrap; opacity: 0; visibility: hidden; }
+/* 메뉴가 바뀔 때: 기존 설명·버튼은 블러+투명으로 사라지고(is-leaving / is-swap), 새 설명·버튼은 그 자리에서 블러에서 선명해지며 나타난다(버튼은 설명보다 약간 늦게). js initService */
+.service-desc.is-active { opacity: 1; visibility: visible; animation: svc-in .5s cubic-bezier(.22, 1, .36, 1) .3s both; }
+.service-desc.is-leaving { visibility: visible; animation: svc-out .3s ease both; }
+.btn-more.is-swap { animation: svc-btn-swap 1s linear both; } /* 설명보다 0.12초 늦게 나가고 늦게 들어옴 */
+@keyframes svc-in { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
+@keyframes svc-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(10px); } }
+@keyframes svc-btn-swap { 0%, 10% { opacity: 1; filter: blur(0); animation-timing-function: ease; } 40%, 42% { opacity: 0; filter: blur(10px); animation-timing-function: cubic-bezier(.22, 1, .36, 1); } 92%, 100% { opacity: 1; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { .service-desc.is-active, .service-desc.is-leaving, .btn-more.is-swap { animation: none; } .service-desc.is-leaving { visibility: hidden; } }
 .service-desc em { color: var(--highlight); font-weight: 700; }
 
 /* ---------- #5 Case : 1920×900 ---------- */
-.case { position: relative; height: 900px; background: radial-gradient(ellipse 730px 730px at calc(50% - 832px) 900px, rgba(57,230,253,.4) 0%, rgba(57,230,253,0) 100%), #000; color: #fff; overflow: hidden; }
+.case { position: relative; height: 900px; background: radial-gradient(ellipse 730px 730px at calc(50% - 832px) 100%, rgba(57,230,253,.4) 0%, rgba(57,230,253,0) 100%), #000; color: #fff; overflow: hidden; }
 .case-head { position: absolute; left: max(100px, calc(50% - 860px)); top: 150px; }
 .case-head .eyebrow { padding: 10px 0 0; }
 .case-title { margin-top: 20px; padding-bottom: 10px; font-size: 54px; font-weight: 700; line-height: normal; white-space: nowrap; }
@@ -639,3 +649,133 @@ em { font-style: normal; }
 	.footer-inquiry { right: 15px; bottom: 40px; }
 	.footer.is-footer .footer-inquiry { bottom: 179px; }
 }
+
+/* #3~#6 스크롤 등장: 처음엔 안 보이다가 화면에 올라오면 아래에서 위로 떠오르며 나타남(js initReveal).
+   영역(배경)은 그대로 두고 안의 내용 덩어리만 올라온다. translate 속성을 써서 기존 transform/transition 과 겹치지 않게 함. */
+.reveal :is(.theme-left, .theme-right > *, .service-slide > *, .case-head, .case-track, .case-paging, .news-head, .news-list) { opacity: 0; }
+.reveal.is-revealed :is(.theme-left, .theme-right > *, .service-slide > *, .case-head, .case-track, .case-paging, .news-head, .news-list) { animation: reveal-up .9s cubic-bezier(.22, 1, .36, 1) both; }
+.reveal.is-revealed :is(.theme-right > *, .service-card, .case-track, .news-list) { animation-delay: .15s; }
+.reveal.is-revealed .case-paging { animation-delay: .3s; }
+@keyframes reveal-up { from { opacity: 0; translate: 0 70px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+	.reveal :is(.theme-left, .theme-right > *, .service-slide > *, .case-head, .case-track, .case-paging, .news-head, .news-list) { opacity: 1; }
+	.reveal.is-revealed :is(.theme-left, .theme-right > *, .service-slide > *, .case-head, .case-track, .case-paging, .news-head, .news-list) { animation: none; }
+}
+
+/* #4 서비스 전환(PC, js initService): 이전 서비스는 블러로 사라지고(is-leaving), 다음 서비스 박스는 좌우 풀폭·직각에서 원래 라운드 박스 크기로 줄어들며 등장(is-entering) */
+.service-slide.is-leaving { opacity: 1; visibility: visible; }
+@media (min-width: 768px) {
+	.main-page .service .service-slide { transition: none; } /* 제목·페이징은 전환 없이 그대로 두고 이미지 박스만 연출 */
+	.main-page .service .service-slide.is-leaving .service-card { animation: award-out .45s ease both; }
+	.main-page .service .service-slide.is-entering .service-card { animation: service-card-in 1.3s linear both; }
+	.main-page .service .service-slide.is-entering .service-bg { animation: service-bg-in 1.3s linear both; }
+	.main-page .service .service-slide.is-entering .service-menu, .main-page .service .service-slide.is-entering .service-more { animation: award-in .7s cubic-bezier(.22, 1, .36, 1) .5s both; }
+}
+@keyframes service-card-in {
+	/* 0~20%: 풀폭·직각(모서리 0)으로 먼저 나타나 잠깐 머문 뒤, 20~100%에 걸쳐 원래 라운드 박스로 줄어듦 */
+	0% { left: 0; right: 0; border-radius: 0; opacity: 0; filter: blur(12px); animation-timing-function: ease-out; }
+	20% { left: 0; right: 0; border-radius: 0; opacity: 1; filter: blur(0); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+	100% { left: max(100px, calc(50% - 860px)); right: max(100px, calc(50% - 860px)); border-radius: 20px; opacity: 1; filter: none; }
+}
+/* 이미지는 카드 폭에 맞춰 줄어든 상태(--svc-k, js fitImages)가 기본 */
+@media (min-width: 768px) {
+	.service-bg img { transform-origin: 0 0; transform: translate(var(--svc-tx, 0px), var(--svc-ty, 0px)) scale(var(--svc-k, 1)); }
+}
+@keyframes service-bg-in { 0%, 20% { border-radius: 0; animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 100% { border-radius: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+	.main-page .service .service-slide.is-leaving .service-card, .main-page .service .service-slide.is-entering * { animation: none; }
+}
+
+/* ---- PC 스택 스크롤: #2+고객사 = 한 화면 고정, #3 이 위로 덮고 #3 도 풀사이즈로 고정, 이어서 #4 가 덮는다 ---- */
+.award-stage, .case-stage { display: contents; }
+@media (min-width: 768px) {
+	.main-page > .stage-2 { position: sticky; z-index: 1; top: var(--stage-top, 0px); }
+	.stage-2 .award { height: var(--award-h, 1000px); }
+	.award-stage { display: block; position: absolute; left: 0; top: calc((var(--award-h, 1000px) - 1000px * var(--award-k, 1)) / 2); width: 100%; height: 1000px; transform-origin: 50% 0; transform: scale(var(--award-k, 1)); }
+	.main-page > section:is(.theme, .service, .case, .news) { position: sticky; top: var(--stick-top, 0px); }
+	.main-page > section.theme { min-height: max(900px, 100vh); }
+	.main-page > section.service { height: max(963px, 100vh); }
+	.main-page > section.case { height: max(900px, 100vh); }
+	.main-page > section.news { height: max(829px, 100vh); justify-content: center; } /* 내용은 상하 중앙 */
+	.service-slide { top: max(0px, calc((100% - 963px) / 2)); bottom: auto; height: 963px; }
+	.case-stage { display: block; position: absolute; left: 0; top: max(0px, calc((100% - 900px) / 2)); width: 100%; height: 900px; }
+}
+
+/* ---- #3 AX 테마는 좌우 2분할이라 1023px 이하부터 모바일 구성(위아래)으로 전환 (헤더는 이미 1024 이하에서 모바일형) ---- */
+@media (min-width: 768px) and (max-width: 1023px) {
+	.main-page > section.theme { position: relative; top: auto; min-height: 0; }
+	.theme-left { margin: 0; }
+	.theme-tabs { flex: 1 1 0; }
+	.theme { height: auto; display: block; }
+	.theme::before { left: -292px; width: 1333px; height: 750px; }
+	.theme::after { height: 750px; bottom: auto; background: linear-gradient(180deg, rgba(48,52,65,.57) 6.667%, rgba(24,26,34,.95) 94.881%), rgba(37,38,39,.2); }
+	.theme-left { width: auto; max-width: none; height: 750px; padding: 60px 0 20px; gap: 20px; }
+	.theme-head { padding: 10px 15px; gap: 10px; }
+	.theme-title { font-size: 40px; white-space: normal; }
+	.theme-sub { font-size: 16px; }
+	.theme-tabs { padding: 20px 15px; gap: 15px; justify-content: center; }
+	.theme-tab { padding: 15px; gap: 10px; }
+	.theme-tab-title { font-size: 30px; font-weight: 600; }
+	.theme-tab-row { flex-direction: column; align-items: flex-start; gap: 5px; }
+	.theme-tab-row b { font-size: 20px; }
+	.theme-tab:nth-child(3) .theme-tab-row b { font-size: 18px; }
+	.theme-tab-row i { display: none; }
+	.theme-tab-row span { font-size: 14px; }
+	.theme-right::after { display: none; }
+	.theme-right { position: relative; width: auto; max-width: none; height: auto; min-height: 0; padding: 60px 15px 120px; display: grid; }
+	.theme-progress { left: 15px; right: 15px; top: auto; bottom: 67px; width: auto; height: 3px; } /* 내용 가로폭에 맞춰 늘어남(고정 360px 제거) */
+	.theme-progress-bar { width: 33.3334%; height: 100%; transform: translateX(calc(var(--i, 0) * 100%)); }
+	.theme-panel-en { font-size: 40px; }
+	.theme-panel-ko { margin-top: 0; font-size: 30px; }
+	.theme-panel-body { gap: 30px; }
+	.theme-qa dd, .theme-ax-text { font-size: 16px; line-height: 24px; }
+	.theme-ax { border: 1px solid #c9cde5; }
+	/* 좌우 여백은 다른 영역과 동일(100px) */
+	.theme-head { padding: 10px 100px; }
+	.theme-tabs { padding: 20px 100px; }
+	.theme-right { padding: 60px 100px 120px; }
+	.theme-progress { left: 100px; right: 100px; }
+}
+
+/* 768~1024px: 이 구간에서는 .br-pc 줄바꿈이 꺼지고 .visual-txt 가 nowrap 이라 #1 의 1·2번 서브카피가 한 줄로 길게 나와 화면 밖으로 나갔다 → 줄바꿈 허용 + 영상(왼쪽 790px~) 앞에서 끝나는 폭 */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.visual-desc.is-gray { white-space: normal; word-break: keep-all; max-width: 590px; }
+}
+
+/* #2 배경 큰 영어문장: 한 줄이 80px 기준 약 1570px 라 좁은 화면에서는 화면 밖으로 나갔다(1024 이하에서는 줄바꿈도 꺼져 한 줄 2231px).
+   768px 이상에서는 항상 2줄(1줄 "…solutions" / 2줄 "we’re building")로 두고, 첫 줄이 화면(좌우 60px 여백)에 들어오도록 글자 크기를 화면 폭에 맞춰 줄인다(최대 80px). */
+@media (min-width: 768px) {
+	.award-title { font-size: min(80px, calc(100vw / 20.2 / var(--award-k, 1))); line-height: 1.125; } /* 첫 줄이 좌우 끝까지 닿도록(여백 없음). 어워드 영역이 --award-k 로 축소되므로 그만큼 보정 */
+	.award-title .br-pc { display: inline; }
+}
+
+/* #2 1번 슬라이드 설명: 1024px 이하에서 모바일용 줄바꿈(br-m)이 켜져 4줄이 되어 아래 페이징과 겹쳤다 → 768px 이상에서는 2줄로 유지하고, 페이징도 아래로 내림 */
+@media (min-width: 768px) {
+	.award-desc:not(.is-wrap) .br-m { display: none; }
+	.award-paging { top: 895px; }
+}
+
+/* PC 흐르는 로고: 크기 18% 줄이고 불투명도 .9 */
+@media (min-width: 768px) {
+	.clients-list li { width: calc(var(--w) * .82); height: calc(var(--h) * .82); }
+	.clients-list li img { opacity: .9; }
+}
+
+/* ---- #1 히어로 768~1120px: 글자는 화면 폭에 맞춰 줄이고, 영상은 오른쪽에 화면 폭 비례 크기로 두어 글자 끝과 겹치지 않으며 끝까지 보이게 ---- */
+@media (min-width: 768px) and (max-width: 1120px) {
+	.visual-video { width: 30vw; height: 30vw; left: calc(70vw - 50px); top: calc(240px - 15vw); }
+	.visual-title, .visual-title.is-lg { font-size: calc((70vw - 130px) / 10.2); }
+	.visual-title.is-lg { line-height: 1.36; }
+	.visual-title-brand { font-size: calc((70vw - 130px) / 8.5); }
+	.visual-eyebrow { font-size: clamp(14px, 1.6vw, 18px); }
+	.visual-desc { font-size: clamp(14px, 1.75vw, 20px); line-height: 1.5; }
+	.visual-desc.is-gray { max-width: calc(70vw - 150px); }
+	.visual-num { gap: clamp(18px, 4.5vw, 50px); }
+	.visual-num-item dt { font-size: clamp(14px, 1.9vw, 22px); }
+	.visual-num-item dd { font-size: clamp(14px, 1.75vw, 20px); }
+	.visual-num-item dd b { font-size: clamp(28px, 4.4vw, 50px); }
+}
+
+/* 푸터 '도입문의' · '회사소개서 다운로드' 호버: 밑줄이 왼쪽에서 오른쪽으로 그려짐 */
+.footer-links li.is-strong a { display: inline-block; padding-bottom: 1px; background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) 0 calc(100% - 4px) / 0 1px no-repeat; transition: background-size .35s cubic-bezier(.22, 1, .36, 1); }
+.footer-links li.is-strong a:hover, .footer-links li.is-strong a:focus-visible { background-size: 100% 1px; }

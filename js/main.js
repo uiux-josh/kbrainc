@@ -151,9 +151,13 @@
 				sl.classList.toggle('is-active', i === n);
 			});
 			btns.forEach(function (b, i) { b.classList.toggle('is-active', i === n); });
+			/* 같은 크기의 바가 옮겨 가듯이: 이전 바는 왼쪽→오른쪽으로 사라지고(is-reset), 새 바는 왼쪽→오른쪽으로 채워진다 */
 			bars.forEach(function (b, i) {
-				b.classList.remove('is-active');
-				b.classList.toggle('is-done', i < n);
+				if (i === n) { b.classList.remove('is-reset', 'is-done'); return; }
+				if (b.classList.contains('is-active') || b.classList.contains('is-done')) {
+					b.classList.remove('is-active', 'is-done');
+					b.classList.add('is-reset');
+				}
 			});
 			void root.offsetWidth; // 애니메이션 재시작
 			bars[n].classList.add('is-active');
@@ -169,7 +173,11 @@
 
 		bars.forEach(function (bar, i) {
 			$('i', bar).addEventListener('animationend', function () {
-				if (i === cur) go((cur + 1) % slides.length);
+				if (i !== cur) return;
+				// 다 찬 바를 애니메이션이 아닌 고정 상태(is-done)로 바꿔 둔다 → 다음 바가 시작될 때 이 바가 안정적으로 짧아진다
+				bar.classList.remove('is-active');
+				bar.classList.add('is-done');
+				go((cur + 1) % slides.length);
 			});
 		});
 		btns.forEach(function (b, i) {
@@ -258,7 +266,7 @@
 		el._swap = window.setTimeout(function () {
 			el.textContent = text;
 			el.classList.remove('is-swap');
-		}, 220);
+		}, 120);
 	}
 
 	function initAward() {
@@ -432,6 +440,46 @@
 		var state = { slide: 0, items: slides.map(function () { return 0; }) };
 		var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
+		/* 이미지 맞춤(PC): 이미지는 1720px 카드 기준 px 고정 크기라 창이 좁아져 카드가 줄어도 그대로라 오른쪽이 잘렸다.
+		   카드 폭 비율만큼 이미지도 줄이되, 기준점은 카드 중심(가장자리가 비지 않는 범위 안에서)으로 잡는다. */
+		function fitImages() {
+			slides.forEach(function (sl) {
+				var card = $('.service-card', sl), img = $('.service-bg img', sl);
+				if (!card || !img) return;
+				if (isMobile()) {
+					['--svc-tx', '--svc-ty', '--svc-k'].forEach(function (p) { sl.style.removeProperty(p); });
+					sl._fit = null;
+					return;
+				}
+				var w = card.offsetWidth, H = card.offsetHeight;
+				var il = img.offsetLeft, it = img.offsetTop, iw = img.offsetWidth, ih = img.offsetHeight;
+				var range = function (size, off, len, s) { // 기준점이 가질 수 있는 범위(이미지가 카드를 덮는 조건)
+					return [(size - (off + len) * s) / (1 - s), (-off * s) / (1 - s)];
+				};
+				var k = Math.min(1, w / 1720), rx, ry;
+				for (; k < 1; k += 0.005) {
+					rx = range(w, il, iw, k); ry = range(H, it, ih, k);
+					if (rx[0] <= rx[1] && ry[0] <= ry[1]) break;
+				}
+				if (k >= 1) { k = 1; rx = [0, 0]; ry = [0, 0]; }
+				var clamp = function (v, r) { return Math.min(Math.max(v, r[0]), r[1]); };
+				var x0 = clamp(w / 2, rx), y0 = clamp(H / 2, ry);
+				var fit = { k: k, tx: (x0 - il) * (1 - k), ty: (y0 - it) * (1 - k) };
+				sl._fit = fit;
+				sl.style.setProperty('--svc-k', k.toFixed(4));
+				sl.style.setProperty('--svc-tx', fit.tx.toFixed(2) + 'px');
+				sl.style.setProperty('--svc-ty', fit.ty.toFixed(2) + 'px');
+			});
+		}
+		fitImages();
+		var fitRaf = 0;
+		window.addEventListener('resize', function () {
+			window.cancelAnimationFrame(fitRaf);
+			fitRaf = window.requestAnimationFrame(fitImages);
+		});
+
+		var lastItem = slides.map(function () { return 0; });
+
 		function itemsOf(s) { return $$('[data-service-item]', slides[s]); }
 
 		function render() {
@@ -440,38 +488,109 @@
 				var menu = $$('.service-menu li', el);
 				var descs = $$('.service-desc', el);
 				menu.forEach(function (li, n) { li.classList.toggle('is-active', n === state.items[s]); });
-				descs.forEach(function (d, n) { d.classList.toggle('is-active', n === state.items[s]); });
+				var changed = state.items[s] !== lastItem[s];
+				lastItem[s] = state.items[s];
+				descs.forEach(function (d, n) {
+					var on = n === state.items[s];
+					if (changed && d.classList.contains('is-active') && !on) { // 빠지는 설명: 왼쪽으로 사라짐
+						d.classList.add('is-leaving');
+						window.setTimeout(function () { d.classList.remove('is-leaving'); }, 300);
+					}
+					d.classList.toggle('is-active', on);
+				});
+				var more = $('.btn-more', el); // VIEW MORE 도 설명과 함께 사라졌다 다시 들어온다
+				if (changed && more && !reduce) {
+					more.classList.remove('is-swap');
+					void more.offsetWidth;
+					more.classList.add('is-swap');
+				}
 				var now = $('.paging-now', el);
 				if (now) now.textContent = pad(s + 1);
 			});
 		}
 
-		function next() {
-			var s = state.slide, n = itemsOf(s).length;
-			if (state.items[s] < n - 1) { state.items[s]++; }
-			else if (s < slides.length - 1) { state.slide++; state.items[state.slide] = 0; }
-			else { state.slide = 0; state.items[0] = 0; }
-			render();
+		/* 서비스 전환(PC): 현재 서비스 박스가 블러로 사라진 뒤(OUT), 다음 서비스 박스가 좌우 풀폭에서 원래 라운드 박스 크기로 줄어들며 등장(css service-card-in).
+		   페이징 이전/다음은 메뉴 항목을 거치지 않고 바로 다음/이전 서비스로 이동한다. 모바일은 4개가 세로로 모두 보이므로 전환 없이 항목만 바꾼다. */
+		var OUT = 450, ITEM_MS = 4000;
+		var busy = false, timer = 0, visible = false, swapTimer = 0;
+		var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		function schedule() {
+			window.clearTimeout(timer);
+			if (!visible) return;
+			timer = window.setTimeout(tick, ITEM_MS);
 		}
-		function prev() {
+		/* 자동 진행: 왼쪽 메뉴와 오른쪽 내용이 항목 순서대로 넘어가고, 마지막 항목 다음에는 다음 서비스로 이동 */
+		function tick() {
+			if (isMobile()) {
+				slides.forEach(function (el, s) { state.items[s] = (state.items[s] + 1) % itemsOf(s).length; });
+				render();
+				schedule();
+				return;
+			}
 			var s = state.slide;
-			if (state.items[s] > 0) { state.items[s]--; }
-			else if (s > 0) { state.slide--; state.items[state.slide] = itemsOf(state.slide).length - 1; }
-			else { state.slide = slides.length - 1; state.items[state.slide] = itemsOf(state.slide).length - 1; }
-			render();
+			if (state.items[s] < itemsOf(s).length - 1) { state.items[s]++; render(); schedule(); }
+			else goSlide((s + 1) % slides.length);
+		}
+		function goSlide(target) {
+			if (busy || target === state.slide) return;
+			window.clearTimeout(timer);
+			if (isMobile() || reduce) { state.slide = target; state.items[target] = 0; lastItem[target] = 0; render(); schedule(); return; }
+			busy = true;
+			var old = slides[state.slide];
+			old.classList.remove('is-entering');
+			old.classList.add('is-leaving');
+			old.classList.remove('is-active');
+			window.clearTimeout(swapTimer);
+			swapTimer = window.setTimeout(function () {
+				old.classList.remove('is-leaving');
+				state.slide = target;
+				state.items[target] = 0; lastItem[target] = 0; // 서비스가 바뀔 때는 설명 교체 연출을 켜지 않음
+				render();
+				/* 박스가 풀폭에서 줄어들 때 이미지도 같은 비율로 커졌다 줄도록, 배율과 기준점(카드 중심)을 계산해 둔다 */
+				var sl = slides[target], card = $('.service-card', sl), img = $('.service-bg img', sl), fit = sl._fit;
+				if (card && img && fit && img.animate) {
+					var w = card.offsetWidth, h = card.offsetHeight, il = img.offsetLeft, it = img.offsetTop;
+					var full = document.documentElement.clientWidth;
+					// 카드가 풀폭(full)일 때 이미지도 카드 중심 기준으로 f배 커졌다가 원래(맞춤) 크기로 돌아온다. 3% 여유를 둬 가장자리가 비지 않게 한다.
+					var f = full / w * 1.03, d = (full - w) / 2;
+					var ex = f * (fit.tx + il - w / 2) + w / 2 + d - il;
+					var ey = f * (fit.ty + it - h / 2) + h / 2 - it;
+					var from = 'translate(' + ex + 'px,' + ey + 'px) scale(' + (f * fit.k) + ')';
+					var to = 'translate(' + fit.tx + 'px,' + fit.ty + 'px) scale(' + fit.k + ')';
+					var an = img.animate([
+						{ transform: from, offset: 0 },
+						{ transform: from, offset: 0.2, easing: 'cubic-bezier(.65,0,.35,1)' },
+						{ transform: to, offset: 1 }
+					], { duration: 1300, easing: 'linear', fill: 'both' });
+					an.onfinish = function () { an.cancel(); };
+				}
+				sl.classList.add('is-entering');
+				busy = false;
+				schedule();
+			}, OUT);
 		}
 
 		slides.forEach(function (el, s) {
 			$$('[data-service-item]', el).forEach(function (b, n) {
-				b.addEventListener('click', function () { state.slide = s; state.items[s] = n; render(); });
+				b.addEventListener('click', function () {
+					if (busy) return;
+					state.slide = s; state.items[s] = n; render(); schedule();
+				});
 			});
 			var p = $('[data-service-paging]', el);
 			if (p) {
-				$('.is-next', p).addEventListener('click', next);
-				$('.is-prev', p).addEventListener('click', prev);
+				$('.is-next', p).addEventListener('click', function () { goSlide((state.slide + 1) % slides.length); });
+				$('.is-prev', p).addEventListener('click', function () { goSlide((state.slide - 1 + slides.length) % slides.length); });
 			}
 		});
 		render();
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(function (entries) {
+				visible = entries[0].isIntersecting;
+				schedule();
+			}, { threshold: 0.3 }).observe(root);
+		} else { visible = true; schedule(); }
 	}
 
 	/* ---------- 케이스 슬라이더 (임시: 모바일은 가로 스크롤, PC 는 버튼으로 이동) ---------- */
@@ -561,6 +680,44 @@
 		}, { threshold: 0 }).observe(top);
 	}
 
+	/* #3 AX 테마 ~ #6 뉴스: 스크롤로 올라오면 아래에서 위로 떠오르며 나타난다(한 번만). */
+	function initReveal() {
+		var els = $$('.theme, .service, .case, .news');
+		if (!els.length || !('IntersectionObserver' in window)) return;
+		var io = new IntersectionObserver(function (entries) {
+			entries.forEach(function (e) {
+				if (e.isIntersecting) { e.target.classList.add('is-revealed'); io.unobserve(e.target); }
+			});
+		}, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+		els.forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
+	}
+
+	/* PC: #2(어워드)+고객사 로고가 브라우저 한 화면을 가득 채우도록 높이/배율을 맞추고(--award-h, --award-k),
+	   #2·#3 이 화면보다 클 때 아래 끝이 보일 때까지만 올라가고 멈추도록 sticky top 값을 계산한다(--stage-top, --theme-top). #3 이 위로 덮고, 다시 #4 가 #3 을 덮는다. */
+	function initStages() {
+		var stage = $('.stage-2');
+		var sticks = $$('.theme, .service, .case, .news'); // 화면보다 크면 아래 끝이 보일 때까지만 올라가고 멈춘다
+		var CLIENTS_H = 230, DESIGN_H = 1000, MIN_AWARD = 560;
+		var apply = function () {
+			var vh = window.innerHeight;
+			if (isMobile()) {
+				if (stage) ['--award-h', '--award-k', '--stage-top'].forEach(function (k) { stage.style.removeProperty(k); });
+				sticks.forEach(function (el) { el.style.removeProperty('--stick-top'); });
+				return;
+			}
+			if (stage) {
+				var h = Math.max(MIN_AWARD, vh - CLIENTS_H);
+				stage.style.setProperty('--award-h', h + 'px');
+				stage.style.setProperty('--award-k', Math.min(1, h / DESIGN_H).toFixed(4));
+				stage.style.setProperty('--stage-top', Math.min(0, vh - (h + CLIENTS_H)) + 'px');
+			}
+			sticks.forEach(function (el) { el.style.setProperty('--stick-top', Math.min(0, vh - el.offsetHeight) + 'px'); });
+		};
+		apply();
+		window.addEventListener('resize', apply);
+		if ('ResizeObserver' in window) { var ro = new ResizeObserver(apply); sticks.forEach(function (el) { ro.observe(el); }); }
+	}
+
 	function init() {
 		initHeroVideo();
 		initVisual();
@@ -572,6 +729,8 @@
 		initService();
 		initCase();
 		initFooter();
+		initReveal();
+		initStages();
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
