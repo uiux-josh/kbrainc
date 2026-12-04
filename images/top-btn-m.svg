@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="^">
+<g id="Ellipse 1">
+<circle cx="30" cy="30" r="30" fill="#666666" fill-opacity="0.9"/>
+<circle cx="30" cy="30" r="29.5" stroke="white" stroke-opacity="0.2"/>
+</g>
+<path id="Vector" d="M36 32L30 26L24 32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+</svg>

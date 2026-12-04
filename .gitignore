@@ -1,0 +1,7 @@
+dist/
+.vscode/
+CLAUDE.md
+node_modules/
+.env
+.env.*
+
