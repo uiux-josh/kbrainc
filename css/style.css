@@ -128,6 +128,8 @@ em { font-style: normal; }
 .visual-video { position: absolute; left: max(790px, min(925px, calc(100% - 615px))); top: 50px; width: 500px; height: 500px; pointer-events: none; }
 .visual-video video { width: 100%; height: 100%; object-fit: contain; }
 .visual-video video.is-blend { mix-blend-mode: screen; }
+.visual-video { position: absolute; }
+.visual-video-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 
 .visual-product { flex: none; width: 380px; height: 900px; padding: 30px; display: flex; flex-direction: column; align-items: stretch; }
 .visual-product-card { position: relative; flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; padding: 100px 50px; overflow: hidden; }
@@ -256,7 +258,7 @@ em { font-style: normal; }
 .clients-track.is-run.is-ltr { animation-name: clients-ltr; }
 .clients-list { display: flex; flex: none; align-items: center; gap: 50px; padding-right: 50px; }
 .clients-list li { flex: none; width: var(--w); height: var(--h); }
-.clients-list li img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) brightness(1.15); opacity: .8; } /* 모노톤, 조금 밝게 */
+.clients-list li img { width: 100%; height: 100%; object-fit: contain; } /* 모노톤·밝기는 png 자체에 반영(검정+알파, 흰 배경 없음). 원본은 _backup_clients */
 .clients-m { display: none; }
 @keyframes clients-rtl { from { transform: none; } to { transform: translateX(-25%); } }
 @keyframes clients-ltr { from { transform: translateX(-25%); } to { transform: none; } }
@@ -433,11 +435,11 @@ em { font-style: normal; }
 .footer-logo .fl-7 { left: 85.49%; width: 14.51%; top: .84%; height: 98.32%; }
 .footer-logo .fl-m, .footer-top-btn-m { display: none; }
 /* 플로팅 2개: 화면 고정, 검정 푸터(z-index:1)보다 위. 맨 위로는 푸터에 닿았을 때(.footer.is-footer, js initFooter)만 나타남 */
-.footer-top-btn { position: fixed; z-index: 90; right: max(100px, calc(50% - 860px)); bottom: 45px; width: 60px; height: 60px; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s; }
+.footer-top-btn { position: fixed; z-index: 90; right: max(60px, calc(50% - 900px)); bottom: 45px; width: 60px; height: 60px; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s; }
 .footer.is-footer .footer-top-btn { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .footer-top-btn-bg { width: 100%; height: 100%; }
 .footer-top-btn-arrow { position: absolute; left: 50%; top: 50%; width: 8px; height: 14px; transform: translate(-50%, -50%) rotate(-90deg); }
-.footer-inquiry { position: fixed; z-index: 90; right: max(95px, calc(50% - 865px)); bottom: 45px; width: 70px; height: 90px; transition: bottom .5s cubic-bezier(.22, 1, .36, 1); }
+.footer-inquiry { position: fixed; z-index: 90; right: max(55px, calc(50% - 905px)); bottom: 45px; width: 70px; height: 90px; transition: bottom .5s cubic-bezier(.22, 1, .36, 1); }
 .footer.is-footer .footer-inquiry { bottom: 124px; } /* 맨 위로 버튼이 나타나면 그 위로 올라감, 버튼이 없을 땐 버튼 자리로 내려가 있음 */
 .footer-inquiry-label { display: block; height: 25px; border: 1px solid #6868dd; border-radius: 2px; background: #fff; color: #000; font-size: 16px; font-weight: 600; line-height: 23px; padding-left: 6px; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease; pointer-events: none; }
 .footer-inquiry:hover .footer-inquiry-label, .footer-inquiry:focus-visible .footer-inquiry-label { opacity: 1; transform: none; }
@@ -634,6 +636,6 @@ em { font-style: normal; }
 	.footer-top-btn { right: 20px; bottom: 100px; width: 60px; height: 60px; }
 	.footer-top-btn-bg, .footer-top-btn-arrow { display: none; }
 	.footer-top-btn-m { display: block; width: 60px; height: 60px; }
-	.footer-inquiry { right: 15px; bottom: 100px; }
+	.footer-inquiry { right: 15px; bottom: 40px; }
 	.footer.is-footer .footer-inquiry { bottom: 179px; }
 }

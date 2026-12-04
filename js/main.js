@@ -24,6 +24,60 @@
 		}
 		var p = video.play();
 		if (p && p.catch) p.catch(function () {});
+		/* Safari/iPhone: 검은 배경 영상 + mix-blend-mode 는 iOS 에서 먹지 않아 검은 네모로 보인다.
+		   그래서 WebGL 캔버스로 프레임을 그리면서 밝기(r,g,b 중 최대값)를 알파로 바꿔 검정을 투명 처리한다(스크린 합성과 같은 결과). */
+		if (isSafari && blackToAlpha(video, wrap)) video.classList.remove('is-blend');
+	}
+
+	function blackToAlpha(video, wrap) {
+		try {
+			var canvas = document.createElement('canvas');
+			canvas.className = 'visual-video-canvas';
+			canvas.setAttribute('aria-hidden', 'true');
+			var gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+			if (!gl) return false;
+			var sh = function (type, src) {
+				var s = gl.createShader(type);
+				gl.shaderSource(s, src);
+				gl.compileShader(s);
+				if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader');
+				return s;
+			};
+			var prog = gl.createProgram();
+			gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+			gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){vec3 c=texture2D(t,v).rgb;float a=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c,a);}'));
+			gl.linkProgram(prog);
+			if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+			gl.useProgram(prog);
+			var buf = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+			var loc = gl.getAttribLocation(prog, 'p');
+			gl.enableVertexAttribArray(loc);
+			gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+			var tex = gl.createTexture();
+			gl.bindTexture(gl.TEXTURE_2D, tex);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			gl.clearColor(0, 0, 0, 0);
+			var sized = false;
+			var draw = function () {
+				if (video.readyState >= 2 && video.videoWidth) {
+					if (!sized) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; gl.viewport(0, 0, canvas.width, canvas.height); sized = true; }
+					gl.clear(gl.COLOR_BUFFER_BIT);
+					gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+					gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+				}
+				if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(draw);
+				else window.requestAnimationFrame(draw);
+			};
+			wrap.appendChild(canvas);
+			video.style.opacity = '0'; // 영상은 재생만 하고 화면에는 캔버스만 보인다
+			draw();
+			return true;
+		} catch (e) { return false; }
 	}
 
 	/* ---------- 히어로 슬라이드 : 한 줄씩 등장 + 페이징 로딩바 ----------
