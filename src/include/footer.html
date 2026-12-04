@@ -33,26 +33,27 @@
 			<img class="fl-7" src="images/ft-logo-7.svg" alt="">
 			<img class="fl-m" src="images/ft-logo-m.svg" alt="" width="360" height="67">
 		</div>
-
-		<!-- 맨 위로 -->
-		<a href="#wrap" class="footer-top-btn" aria-label="맨 위로">
-			<img src="images/top-circle.svg" alt="" class="footer-top-btn-bg">
-			<img src="images/top-arrow.svg" alt="" class="footer-top-btn-arrow">
-			<img src="images/top-btn-m.svg" alt="" class="footer-top-btn-m" width="60" height="60">
-		</a>
-
-		<!-- 도입문의 플로팅 -->
-		<a href="javascript:void(0)" class="footer-inquiry">
-			<span class="footer-inquiry-label">도입문의</span>
-			<span class="footer-inquiry-mascot" aria-hidden="true">
-				<img class="m-1" src="images/mascot-1.png" alt="">
-				<img class="m-2" src="images/mascot-2.png" alt="">
-				<img class="m-3" src="images/mascot-3.png" alt="">
-				<img class="m-4" src="images/mascot-4.png" alt="">
-				<img class="m-5" src="images/mascot-5.png" alt="">
-				<img class="m-6" src="images/mascot-6.png" alt="">
-				<img class="m-7" src="images/mascot-7.png" alt="">
-			</span>
-		</a>
 	</div>
+
+	<!-- 플로팅 버튼 2개 (화면 고정, 검정 푸터보다 위). footer-bottom 은 맨 뒤(z-index:-1)라 그 밖에 둔다. -->
+	<!-- 맨 위로 : 푸터까지 내려왔을 때만 보임 -->
+	<a href="#wrap" class="footer-top-btn" aria-label="맨 위로">
+		<img src="images/top-circle.svg" alt="" class="footer-top-btn-bg">
+		<img src="images/top-arrow.svg" alt="" class="footer-top-btn-arrow">
+		<img src="images/top-btn-m.svg" alt="" class="footer-top-btn-m" width="60" height="60">
+	</a>
+
+	<!-- 도입문의 : 평소엔 마스코트(물음표)만, 호버하면 라벨이 나타남 -->
+	<a href="javascript:void(0)" class="footer-inquiry" aria-label="도입문의">
+		<span class="footer-inquiry-label">도입문의</span>
+		<span class="footer-inquiry-mascot" aria-hidden="true">
+			<img class="m-1" src="images/mascot-1.png" alt="">
+			<img class="m-2" src="images/mascot-2.png" alt="">
+			<img class="m-3" src="images/mascot-3.png" alt="">
+			<img class="m-4" src="images/mascot-4.png" alt="">
+			<img class="m-5" src="images/mascot-5.png" alt="">
+			<img class="m-6" src="images/mascot-6.png" alt="">
+			<img class="m-7" src="images/mascot-7.png" alt="">
+		</span>
+	</a>
 </footer>

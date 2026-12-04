@@ -21,29 +21,60 @@
 		<section class="visual" aria-label="K·BRAIN 소개">
 			<div class="visual-body">
 				<div class="visual-carousel" data-visual-carousel>
-					<div class="visual-txt">
-						<p class="visual-eyebrow">PLAY · GROWTH · PERFORMANCE</p>
-						<h2 class="visual-title">
-							<span class="visual-title-line">숫자로 증명하는</span>
-							<span class="visual-title-line"><em class="visual-title-brand">K·BRAIN</em>의 실행력</span>
-						</h2>
-						<p class="visual-desc">지난 16년, 10만 명의 공공 AI 교육 데이터.<br class="br-m"> 고도화된 에듀테크 기술력과<br class="br-pc"> 현장 컨설팅 노하우가<br class="br-m"> 결합될 때 비즈니스의 진짜 혁신이 시작됩니다.</p>
+					<!-- 히어로 슬라이드 3종: 1·2번은 시안(#1-1, #1-2), 3번은 기존 숫자 소개. 한 줄씩 아래→위로 등장, 순서/타이밍은 js/main.js(initVisual) -->
+					<div class="visual-slide is-active" data-visual-slide>
+						<div class="visual-txt">
+							<p class="visual-eyebrow visual-line">PLAY · GROWTH · PERFORMANCE</p>
+							<h2 class="visual-title is-lg is-s1">
+								<span class="visual-title-line visual-line">당신의 조직은 지금</span>
+								<span class="visual-title-line visual-line">AI를 ‘<em>학습</em>’하고 있나요?</span>
+								<span class="visual-title-line visual-line">AI로 ‘<em>일</em>’ 하고 있나요?</span>
+							</h2>
+							<p class="visual-desc is-gray visual-line">단편적인 기술 안내가 아닌, 업무 방식을 바꾸고 조직의 성과를 만드는<br class="br-pc"> <em>‘실전 AX 교육 전문 파트너'</em>가 그 해답을 제시합니다.</p>
+						</div>
 					</div>
 
-					<dl class="visual-num">
-						<div class="visual-num-item"><dt>업력</dt><dd><b>16</b> 년</dd></div>
-						<div class="visual-num-item"><dt>정규직</dt><dd><b>126</b> 명</dd></div>
-						<div class="visual-num-item"><dt>최근 3년 평균매출</dt><dd><b>230</b> 억</dd></div>
-						<div class="visual-num-item"><dt>AI·데이터 누적 교육생</dt><dd><b>100,000</b> 명</dd></div>
-					</dl>
+					<div class="visual-slide" data-visual-slide>
+						<div class="visual-txt">
+							<p class="visual-eyebrow visual-line">PLAY · GROWTH · PERFORMANCE</p>
+							<h2 class="visual-title is-lg is-s2">
+								<span class="visual-title-line visual-line">기획에서 멈추는 컨설팅,</span>
+								<span class="visual-title-line visual-line">현장과 겉도는 콘텐츠로는</span>
+								<span class="visual-title-line visual-line">조직을 바꿀 수 <em>없습니다!</em></span>
+							</h2>
+							<p class="visual-desc is-gray visual-line">조직 진단부터 맞춤형 콘텐츠 개발, 교육 플랫폼 구축, 그리고 위탁운영까지,<br class="br-pc"> 지금 현장에 가장 필요한 <em>K·BRAIN의 맞춤형 HRD 서비스</em>를 직접 경험해 보세요.</p>
+						</div>
+					</div>
+
+					<div class="visual-slide" data-visual-slide>
+						<div class="visual-txt">
+							<p class="visual-eyebrow visual-line">PLAY · GROWTH · PERFORMANCE</p>
+							<h2 class="visual-title">
+								<span class="visual-title-line visual-line">숫자로 증명하는</span>
+								<span class="visual-title-line visual-line"><em class="visual-title-brand">K·BRAIN</em>의 실행력</span>
+							</h2>
+							<p class="visual-desc visual-line">지난 16년, 10만 명의 공공 AI 교육 데이터.<br class="br-m"> 고도화된 에듀테크 기술력과<br class="br-pc"> 현장 컨설팅 노하우가<br class="br-m"> 결합될 때 비즈니스의 진짜 혁신이 시작됩니다.</p>
+						</div>
+
+						<dl class="visual-num">
+							<div class="visual-num-item visual-line"><dt>업력</dt><dd><b>16</b> 년</dd></div>
+							<div class="visual-num-item visual-line"><dt>정규직</dt><dd><b>126</b> 명</dd></div>
+							<div class="visual-num-item visual-line"><dt>최근 3년 평균매출</dt><dd><b>230</b> 억</dd></div>
+							<div class="visual-num-item visual-line"><dt>AI·데이터 누적 교육생</dt><dd><b>100,000+</b> 명</dd></div>
+						</dl>
+					</div>
 
 					<div class="visual-paging" data-visual-paging>
 						<span class="visual-paging-bars">
-							<span class="visual-paging-bar is-active"></span>
-							<span class="visual-paging-bar"></span>
-							<span class="visual-paging-bar"></span>
+							<span class="visual-paging-bar is-active"><i></i></span>
+							<span class="visual-paging-bar"><i></i></span>
+							<span class="visual-paging-bar"><i></i></span>
 						</span>
-						<span class="visual-paging-count"><b>1</b><span>2</span><span>3</span></span>
+						<span class="visual-paging-count">
+							<button type="button" class="is-active" aria-label="슬라이드 1">1</button>
+							<button type="button" aria-label="슬라이드 2">2</button>
+							<button type="button" aria-label="슬라이드 3">3</button>
+						</span>
 					</div>
 
 					<!-- 심볼 모핑 영상 (투명 WebM / Safari는 mp4+screen). 재생 선택은 js/main.js -->
@@ -68,6 +99,7 @@
 							<strong>K·ONEDU</strong>
 						</span>
 						<span class="visual-product-desc">온·오프라인 교육, 콘텐츠 <br>서비스 및 운영 관리를 하나로 제공하는 통합 교육 서비스</span>
+						<img class="visual-product-arrow" src="images/arrow-long.svg" alt="" width="39" height="18">
 					</a>
 				</aside>
 
@@ -83,15 +115,30 @@
 		<section class="award" id="container-next" aria-labelledby="award-title">
 			<h2 class="award-title" id="award-title"><span>Explore</span> <span>the AX learning</span> <span>solutions</span><br class="br-pc"> <span>we’re building</span></h2>
 
-			<div class="award-body">
-				<div class="award-img"><img src="images/award.png" alt="AI 챔피언 트로피"></div>
-				<div class="award-info">
-					<ul class="award-tags">
-						<li>행정안전부 장관상</li>
-						<li>한국지능정보사회진흥원 감사장</li>
-					</ul>
-					<p class="award-name"><em>AI 챔피언</em> : 행정안전부<br class="br-m"> 데이터기반행정 역량강화 사업</p>
-					<p class="award-desc">공공 분야 AI 교육 기준을 설계하고,<br class="br-m"> 챔피언 인증체계를 실제로 개발·시범 운영한<br>실데이터와 노하우를 보유한 최초의 전문기관,<br class="br-m"> <strong>K·BRAIN</strong></p>
+			<!-- #2 슬라이드 2장: 1번(AI 챔피언) / 2번(K·ON EDU, Figma #2-2 node 91:70). 전환은 js/main.js initAward -->
+			<div class="award-body" data-award>
+				<div class="award-slide" data-award-slide>
+					<div class="award-img"><img src="images/award.png" alt="AI 챔피언 트로피"></div>
+					<div class="award-info">
+						<ul class="award-tags">
+							<li>행정안전부 장관상</li>
+							<li>한국지능정보사회진흥원 감사장</li>
+						</ul>
+						<p class="award-name"><em>AI 챔피언</em> : 행정안전부<br class="br-m"> 데이터기반행정 역량강화 사업</p>
+						<p class="award-desc">공공 분야 AI 교육 기준을 설계하고,<br class="br-m"> 챔피언 인증체계를 실제로 개발·시범 운영한<br>실데이터와 노하우를 보유한 최초의 전문기관,<br class="br-m"> <strong>K·BRAIN</strong></p>
+					</div>
+				</div>
+				<div class="award-slide" data-award-slide>
+					<div class="award-img is-wide"><img src="images/award-2.png" alt="K·ON EDU 3D 심볼"></div>
+					<div class="award-info">
+						<ul class="award-tags is-tight">
+							<li>콘텐츠 제공 및 개발</li>
+							<li>시스템 임대</li>
+							<li>위탁운영 서비스</li>
+						</ul>
+						<p class="award-name"><em>K·ON EDU</em> : 오픈</p>
+						<p class="award-desc is-wrap">케이온에듀 교육관리시스템은 유연성과 확장성이 뛰어난<br class="br-m"> 클라우드 SaaS 기반 시스템</p>
+					</div>
 				</div>
 			</div>
 
@@ -106,17 +153,19 @@
 
 		<!-- Clients -->
 		<section class="clients" aria-label="주요 고객사">
+			<!-- 로고가 흐르는 마퀴: PC는 한 줄(우→좌), 모바일은 2열(윗줄 우→좌 / 아랫줄 좌→우). 반복 복제·모바일 줄 구성은 js/main.js initClients -->
+			<div class="clients-track clients-pc" data-clients>
 			<ul class="clients-list">
 				<li style="--w:182px;--h:70px;--mw:100px;--mh:38px"><img src="images/client-1.png" alt=""></li>
 				<li style="--w:138px;--h:58px;--mw:68px;--mh:30px"><img src="images/client-2.png" alt=""></li>
 				<li style="--w:178px;--h:60px;--mw:102px;--mh:34px"><img src="images/client-3.png" alt=""></li>
 				<li style="--w:208px;--h:70px;--mw:120px;--mh:40px"><img src="images/client-4.png" alt=""></li>
-				<li class="clients-break" aria-hidden="true"></li>
-				<li class="is-row2" style="--w:172px;--h:58px;--mw:94px;--mh:32px"><img src="images/client-5.png" alt=""></li>
+				<li style="--w:172px;--h:58px;--mw:94px;--mh:32px"><img src="images/client-5.png" alt=""></li>
 				<li style="--w:180px;--h:60px;--mw:116px;--mh:38px"><img src="images/client-6.png" alt=""></li>
 				<li style="--w:180px;--h:60px;--mw:80px;--mh:26px"><img src="images/client-7.png" alt=""></li>
 				<li style="--w:180px;--h:60px;--mw:98px;--mh:32px"><img src="images/client-8.png" alt=""></li>
 			</ul>
+			</div>
 		</section>
 
 		<!-- #3 AX Theme -->
