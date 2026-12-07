@@ -786,9 +786,9 @@ em { font-style: normal; }
 	.service-desc { font-size: 20px; line-height: 30px; white-space: normal; word-break: keep-all; }
 }
 
-/* #4 서비스 모바일(767 이하): 이미지 폭·높이가 각각 카드 폭·높이의 % 라 카드 폭이 바뀌면 가로로만 늘고 줄었다 → 높이는 원본 비율로(390 시안에서는 기존과 같은 크기) */
+/* #4 서비스 모바일(767 이하): 카드 세로가 고정(360)이라 폭이 바뀌면 이미지가 가로로만 늘고 줄었다 → 카드를 정사각 비율로 함께 늘고 줄게, 이미지는 cover 로 비율 유지 */
 @media (max-width: 767px) {
 	.service .service-card { height: auto; aspect-ratio: 1 / 1; min-height: 360px; } /* 390 시안 360×360 → 카드 세로도 가로에 비례해 함께 늘고 줄게. 390 미만은 메뉴와 내용이 겹치지 않게 360 유지 */
-	.service .service-bg img { height: auto; min-height: calc(100% + 30px); object-fit: cover; } /* 이미지도 원본 비율로 카드와 함께 커지고 작아짐(360 유지 구간에서도 비율 유지하며 덮음) */
-	.is-s1 .service-bg img, .is-s3 .service-bg img { top: -8.33%; } /* -30px / 360 */
+	.service .service-bg img { object-fit: cover; } /* 이미지 박스는 피그마 모바일 시안의 위치·크기(카드 대비 %) 그대로, 카드와 함께 비례로 커지고 작아짐. 사진은 박스 안에서 비율 유지(피그마 fill 과 같은 크롭) */
+	.is-s1 .service-bg img, .is-s3 .service-bg img { top: -30%; } /* 피그마 모바일 시안(BG 198:997, 198:1042) 값: 카드 높이의 -30% */
 }
