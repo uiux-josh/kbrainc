@@ -779,3 +779,16 @@ em { font-style: normal; }
 /* 푸터 '도입문의' · '회사소개서 다운로드' 호버: 밑줄이 왼쪽에서 오른쪽으로 그려짐 */
 .footer-links li.is-strong a { display: inline-block; padding-bottom: 1px; background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) 0 calc(100% - 4px) / 0 1px no-repeat; transition: background-size .35s cubic-bezier(.22, 1, .36, 1); }
 .footer-links li.is-strong a:hover, .footer-links li.is-strong a:focus-visible { background-size: 100% 1px; }
+
+/* #4 서비스 768~1024px: 우하단 설명이 카드 오른쪽 기준(left: 100% - 683px)·한 줄 고정이라 좌우로 넘쳤다 → 메뉴와 같은 왼쪽(80px)에 맞추고 줄바꿈 허용 */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.service-more { left: 80px; right: 60px; bottom: 60px; width: auto; min-width: 0; }
+	.service-desc { font-size: 20px; line-height: 30px; white-space: normal; word-break: keep-all; }
+}
+
+/* #4 서비스 모바일(767 이하): 이미지 폭·높이가 각각 카드 폭·높이의 % 라 카드 폭이 바뀌면 가로로만 늘고 줄었다 → 높이는 원본 비율로(390 시안에서는 기존과 같은 크기) */
+@media (max-width: 767px) {
+	.service .service-card { height: auto; aspect-ratio: 1 / 1; min-height: 360px; } /* 390 시안 360×360 → 카드 세로도 가로에 비례해 함께 늘고 줄게. 390 미만은 메뉴와 내용이 겹치지 않게 360 유지 */
+	.service .service-bg img { height: auto; min-height: calc(100% + 30px); object-fit: cover; } /* 이미지도 원본 비율로 카드와 함께 커지고 작아짐(360 유지 구간에서도 비율 유지하며 덮음) */
+	.is-s1 .service-bg img, .is-s3 .service-bg img { top: -8.33%; } /* -30px / 360 */
+}
