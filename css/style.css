@@ -279,7 +279,7 @@ em { font-style: normal; }
 
 /* ---------- #3 AX Theme : 1920×900 ---------- */
 .theme { position: relative; min-height: 900px; display: flex; align-items: center; justify-content: center; color: #fff; overflow: hidden; background: #181a22; }
-.theme::before { content: ''; position: absolute; left: calc(50% - 1000px); top: 0; bottom: 0; width: 1600px; background: url('../images/theme-bg.jpg') 0 0 / cover no-repeat; } /* 섹션이 세로로 늘어나면 배경도 같이 늘어남 */
+.theme::before { content: ''; position: absolute; left: calc(50% - 1000px); top: 0; width: 1600px; height: 900px; background: url('../images/theme-bg.jpg') 0 0 / cover no-repeat; } /* 시안 크기(1600×900, left -40) 고정: 섹션이 화면 높이만큼 늘어나도 이미지는 확대하지 않음(아래로 늘어난 부분은 어두운 그라데이션·배경색으로 이어짐) */
 .theme::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(48,52,65,.57) 0%, rgba(24,26,34,.95) 65.9%), rgba(37,38,39,.2); }
 .theme-left { position: relative; z-index: 1; flex: none; width: 50%; max-width: 960px; min-height: 683px; display: flex; flex-direction: column; gap: 50px; }
 .theme-head { padding: 10px 100px; display: flex; flex-direction: column; gap: 20px; }
