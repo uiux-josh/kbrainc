@@ -7,7 +7,7 @@
 :root {
 	--purple: #453fe8;
 	--purple-light: #6f69ff;
-	--purple-text: #5f59f4;
+	--purple-text: #7f79ff; /* #1 히어로 보라 텍스트(시안 #5f59f4 보다 밝게 요청) */
 	--indigo: #4f55be;
 	--navy: #3732a6;
 	--blue: #00a0f0;
