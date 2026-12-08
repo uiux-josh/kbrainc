@@ -74,11 +74,21 @@ em { font-style: normal; }
 
 /* ---------- #1 Visual : 1920×991 ---------- */
 .visual { position: relative; height: 991px; padding-top: var(--header-h); background: #000; overflow: hidden; color: #fff; }
-.visual::before { content: ''; position: absolute; left: calc(50% - 1092.5px); top: .1px; width: 2053px; height: 1071px; background: url('../images/hero-bg.jpg') 0 0 / 100% 100% no-repeat; }
+/* 슬라이드별 배경: 시안 #1-1·#1-2·#1-3 의 이미지 위치·크기(1920×991 프레임 기준)를 가운데 기준 값으로 옮김. 현재 슬라이드만 보이게 교차 페이드 */
+.visual-bg { position: absolute; inset: 0; pointer-events: none; }
+.visual-bg i { position: absolute; left: calc(50% - var(--bx)); top: var(--by); width: var(--bw); height: var(--bh); background: var(--bimg) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity 1s ease; }
+.visual-bg i.is-active { opacity: 1; }
+.visual-bg .is-b1 { --bimg: url('../images/hero-bg.jpg'); --bx: 1092.5px; --by: .1px; --bw: 2053px; --bh: 1071px; }
+.visual-bg .is-b2 { --bimg: url('../images/hero-bg-2.jpg'); --bx: 1549.8px; --by: 0px; --bw: 2527.9px; --bh: 1194px; }
+.visual-bg .is-b3 { --bimg: url('../images/hero-bg-3.jpg'); --bx: 1452.5px; --by: -5.5px; --bw: 2412.5px; --bh: 1255.7px; }
 /* 1920 초과: 배경 이미지 좌우 끝을 검정과 부드럽게 이어줌 (1920 이하는 시안 그대로) — mask 대신 같은 요소의 배경 그라데이션 레이어로 처리 */
 @media (min-width: 1921px) {
-	.visual::before { background: linear-gradient(90deg, #000 0, rgba(0,0,0,0) 100px) 0 0 / 100% 100% no-repeat, linear-gradient(270deg, #000 0, rgba(0,0,0,0) 300px) 0 0 / 100% 100% no-repeat, url('../images/hero-bg.jpg') 0 0 / 100% 100% no-repeat; }
+	.visual-bg i { background: linear-gradient(90deg, #000 0, rgba(0,0,0,0) 100px) 0 0 / 100% 100% no-repeat, linear-gradient(270deg, #000 0, rgba(0,0,0,0) 300px) 0 0 / 100% 100% no-repeat, var(--bimg) 0 0 / 100% 100% no-repeat; }
 }
+@media (prefers-reduced-motion: reduce) { .visual-bg i { transition: none; } }
+/* PC: 2·3번도 1번처럼 시안 위치(위 기준)에 고정 → 브라우저 세로 높이가 바뀌어도 이미지는 그대로이고 히어로 아래쪽만 더/덜 보인다.
+   1번 이미지는 아래로 갈수록 검정으로 어두워지므로, 2·3번도 같은 자리(시안 히어로 아래 끝 991px 까지 340px 구간)에 검정 그라데이션을 고정으로 얹고 그 아래는 계속 어둡게 둔다 */
+.visual-bg :is(.is-b2, .is-b3)::after { content: ''; position: absolute; left: 0; right: 0; top: calc(991px - 340px - var(--by)); bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,.4) 136px, rgba(0,0,0,.85) 340px); }
 
 .visual-body { position: relative; width: 100%; max-width: 1920px; margin: 0 auto; height: 900px; display: flex; align-items: flex-start; }
 .visual-body::before { content: ''; position: absolute; left: calc(-1 * max(0px, (100vw - 1920px) / 2)); top: 0; right: calc(-1 * max(0px, (100vw - 1920px) / 2)); height: 900px; background: radial-gradient(circle 473px at calc(max(0px, (100vw - 1920px) / 2) + 1229.6px) 509px, rgba(62,110,232,.5) 0%, rgba(47,83,174,.625) 25%, rgba(31,55,116,.75) 50%, rgba(23,41,87,.8125) 62.5%, rgba(16,28,58,.875) 75%, rgba(8,14,29,.9375) 87.5%, rgba(4,7,15,.96875) 93.75%, #000 100%); opacity: .4; pointer-events: none; }
@@ -194,7 +204,7 @@ em { font-style: normal; }
 	.visual { --hero-h: calc(var(--header-h) + max(900px, calc(100vh - var(--header-h))) + 180px); }
 	.visual-body { height: 100%; display: flex; flex-direction: column; }
 	.visual-carousel { flex: none; height: max(900px, calc(100vh - var(--header-h))); transform: translateY(var(--dk-shift, 0px)); }
-	.visual::before, .visual-body::before { transform: translateY(var(--dk-shift, 0px)); }
+	.visual-bg, .visual-body::before { transform: translateY(var(--dk-shift, 0px)); }
 	.visual-product { position: relative; z-index: 2; }
 	.visual-scroll { z-index: 1; top: auto; bottom: 186px; transform: translateX(-50%) translateY(var(--dk-shift, 0px)); } /* DK 띠(z-index 2)보다 아래 깊이 */
 	.visual-product { width: 100%; height: auto; min-height: 180px; padding: 0; flex-direction: row; background: #000; }
@@ -492,7 +502,20 @@ em { font-style: normal; }
 
 	/* ---- #1 : 390×1100 (+DK 180) ---- */
 	.visual { height: auto; padding-top: var(--header-h); }
-	.visual::before { left: -1131px; top: 270px; width: 2090px; height: 1010px; }
+	/* 모바일: 1번 배경의 기존 배치(-1131, 270, 2090×1010) 기준. 2·3번은 같은 배율로 키우고, 사람(발끝)이 1번 사람과 같은 자리(x 85, y 1026)에 오게 맞춤
+	   사람 위치(이미지 비율): 1번 58.2%/74.8%, 2번 63.2%/77.3%, 3번 60.3%/68.1% */
+	.visual-bg i { left: var(--bx); }
+	.visual-bg :is(.is-b2, .is-b3)::after { top: auto; bottom: calc(var(--by) + var(--bh) - var(--header-h) - 1010px); height: 300px; background: linear-gradient(0deg, rgba(0,0,0,.85) 0, rgba(0,0,0,.4) 40%, rgba(0,0,0,0) 100%); } /* 어두워지는 띠를 캐러셀 아래 끝(DK 띠 위)에 맞춤 */
+	.visual-bg :is(.is-b2, .is-b3)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 260px; background: linear-gradient(180deg, #000 0, rgba(0,0,0,.6) 35%, rgba(0,0,0,0) 100%); } /* 이미지 윗변이 잘린 선으로 보이지 않게 위쪽을 검정으로 풀어줌(1번은 이미지 자체가 위가 검정) */
+	/* 숫자가 없는 1·2번은 글 아래가 비어 페이징·영상을 위로 올리고, 숫자가 있는 3번에서 원래 자리로 내려온다(js: 캐러셀 .is-no-num) */
+	.visual-paging, .visual-video { transition: translate .8s cubic-bezier(.22,.8,.3,1); }
+	.visual-carousel.is-no-num :is(.visual-paging, .visual-video) { translate: 0 -100px; }
+	/* 3번(숫자 있음): 영상 아래가 배경 속 사람 머리에 닿지 않게 조금 올림. 페이징은 숫자(아래 끝 549)와 겹치지 않는 만큼만 */
+	.visual-carousel:not(.is-no-num) .visual-paging { translate: 0 -20px; }
+	.visual-carousel:not(.is-no-num) .visual-video { translate: 0 -40px; }
+	.visual-bg .is-b1 { --bx: -1131px; --by: 270px; --bw: 2090px; --bh: 1010px; }
+	.visual-bg .is-b2 { --bx: -1541px; --by: 155px; --bw: 2573.4px; --bh: 1126px; }
+	.visual-bg .is-b3 { --bx: -1395.5px; --by: 219px; --bw: 2455.9px; --bh: 1184.2px; }
 	.visual-body { height: auto; display: block; }
 	.visual-body::before { height: 1010px; background: radial-gradient(ellipse 516px 580px at 354px 430px, rgba(62,110,232,.5) 0%, rgba(47,83,174,.625) 25%, rgba(31,55,116,.75) 50%, rgba(23,41,87,.8125) 62.5%, rgba(16,28,58,.875) 75%, rgba(8,14,29,.9375) 87.5%, rgba(4,7,15,.96875) 93.75%, #000 100%); }
 	.visual-carousel { position: relative; height: 1010px; padding: 30px 0 0; display: flex; flex-direction: column; gap: 10px; }
@@ -791,4 +814,26 @@ em { font-style: normal; }
 	.service .service-card { height: auto; aspect-ratio: 1 / 1; min-height: 360px; } /* 390 시안 360×360 → 카드 세로도 가로에 비례해 함께 늘고 줄게. 390 미만은 메뉴와 내용이 겹치지 않게 360 유지 */
 	.service .service-bg img { object-fit: cover; } /* 이미지 박스는 피그마 모바일 시안의 위치·크기(카드 대비 %) 그대로, 카드와 함께 비례로 커지고 작아짐. 사진은 박스 안에서 비율 유지(피그마 fill 과 같은 크롭) */
 	.is-s1 .service-bg img, .is-s3 .service-bg img { top: -30%; } /* 피그마 모바일 시안(BG 198:997, 198:1042) 값: 카드 높이의 -30% */
+}
+
+/* #1 메인 히어로: GNB 포함 높이를 브라우저 높이(100vh)에 맞춤(기존 최소 991 제거).
+   화면이 시안(991)보다 낮으면 문구·페이징·영상을 최대 70px 위로 당기고 DK 카드 상하 여백도 같이 줄여 Scroll Down 까지 한 화면에 보이게 한다.
+   760 보다 낮으면 내용이 겹치므로 760 에서 멈춘다(그 아래는 기존처럼 스크롤하면 끝까지 보임). */
+@media (min-width: 768px) {
+	.main-page .visual { --hero-fit: max(760px, 100vh); --hero-up: clamp(0px, calc((991px - var(--hero-fit)) * .6), 70px); }
+	.main-page :is(.visual-slide, .visual-paging, .visual-video) { translate: 0 calc(-1 * var(--hero-up)); }
+}
+@media (min-width: 1541px) {
+	.main-page .visual { --hero-h: var(--hero-fit); }
+	.main-page .visual-product-card { padding-top: calc(100px - var(--hero-up)); padding-bottom: calc(100px - var(--hero-up)); }
+}
+@media (min-width: 768px) and (max-width: 1540px) {
+	.main-page .visual { --hero-h: calc(var(--hero-fit) + 180px); } /* 캐러셀(한 화면) + 아래 DK 띠 180 */
+	.main-page .visual-carousel { height: calc(var(--hero-fit) - var(--header-h)); }
+}
+
+/* #4 서비스(PC): 스크롤로 처음 보일 때도 페이징 이동처럼 박스가 풀폭·직각 → 라운드 박스로 등장(js initService playEnter).
+   등장 전에는 박스를 숨겨 둔다(원래 크기로 먼저 보였다가 풀폭으로 튀지 않게). 제목은 기존 reveal 그대로. */
+@media (min-width: 768px) {
+	.main-page .service.reveal:not(.is-svc-in) .service-slide.is-active > .service-card { animation: none; opacity: 0; }
 }

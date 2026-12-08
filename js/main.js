@@ -91,9 +91,17 @@
 		var slides = $$('[data-visual-slide]', root);
 		var bars = $$('.visual-paging-bar', root);
 		var btns = $$('.visual-paging-count button', root);
+		var bgs = $$('.visual-bg i');
 		if (!slides.length || slides.length !== bars.length) return;
 		var cur = 0;
 		var busy = false;
+		/* 슬라이드별 배경: 글자가 빠지기 시작할 때 함께 교차 페이드.
+		   숫자(.visual-num)가 없는 슬라이드면 캐러셀에 is-no-num → 모바일에서 페이징·영상이 위로 올라감(CSS) */
+		function setBg(n) {
+			bgs.forEach(function (b, i) { b.classList.toggle('is-active', i === n); });
+			root.classList.toggle('is-no-num', !slides[n].querySelector('.visual-num'));
+		}
+		setBg(0);
 
 		slides.forEach(function (sl) {
 			var base = 0;
@@ -167,6 +175,7 @@
 		function go(n) {
 			if (busy || n === cur) return;
 			busy = true;
+			setBg(n);
 			slides[cur].classList.add('is-leaving');
 			setTimeout(function () { show(n); busy = false; }, 450);
 		}
@@ -530,8 +539,33 @@
 			}
 			var s = state.slide;
 			if (state.items[s] < itemsOf(s).length - 1) { state.items[s]++; render(); schedule(); }
-			else goSlide((s + 1) % slides.length);
+			else goSlide((s + 1) % slides.length); // 스크롤하지 않아도 메뉴 항목을 다 돌면 다음 서비스로
 		}
+		/* 박스가 풀폭·직각에서 원래 라운드 박스로 줄어들며 등장(css service-card-in). 이미지도 같은 비율로 커졌다 줄도록 배율과 기준점(카드 중심)을 계산한다.
+		   페이징 이동 때와, 스크롤로 서비스 영역이 처음 보일 때 같이 쓴다. */
+		function playEnter(sl) {
+			var card = $('.service-card', sl), img = $('.service-bg img', sl), fit = sl._fit;
+			if (card && img && fit && img.animate) {
+				var w = card.offsetWidth, h = card.offsetHeight, il = img.offsetLeft, it = img.offsetTop;
+				var full = document.documentElement.clientWidth;
+				// 카드가 풀폭(full)일 때 이미지도 카드 중심 기준으로 f배 커졌다가 원래(맞춤) 크기로 돌아온다. 3% 여유를 둬 가장자리가 비지 않게 한다.
+				var f = full / w * 1.03, d = (full - w) / 2;
+				var ex = f * (fit.tx + il - w / 2) + w / 2 + d - il;
+				var ey = f * (fit.ty + it - h / 2) + h / 2 - it;
+				var from = 'translate(' + ex + 'px,' + ey + 'px) scale(' + (f * fit.k) + ')';
+				var to = 'translate(' + fit.tx + 'px,' + fit.ty + 'px) scale(' + fit.k + ')';
+				var an = img.animate([
+					{ transform: from, offset: 0 },
+					{ transform: from, offset: 0.2, easing: 'cubic-bezier(.65,0,.35,1)' },
+					{ transform: to, offset: 1 }
+				], { duration: 1300, easing: 'linear', fill: 'both' });
+				an.onfinish = function () { an.cancel(); };
+			}
+			sl.classList.remove('is-entering');
+			void sl.offsetWidth;
+			sl.classList.add('is-entering');
+		}
+
 		function goSlide(target) {
 			if (busy || target === state.slide) return;
 			window.clearTimeout(timer);
@@ -547,28 +581,48 @@
 				state.slide = target;
 				state.items[target] = 0; lastItem[target] = 0; // 서비스가 바뀔 때는 설명 교체 연출을 켜지 않음
 				render();
-				/* 박스가 풀폭에서 줄어들 때 이미지도 같은 비율로 커졌다 줄도록, 배율과 기준점(카드 중심)을 계산해 둔다 */
-				var sl = slides[target], card = $('.service-card', sl), img = $('.service-bg img', sl), fit = sl._fit;
-				if (card && img && fit && img.animate) {
-					var w = card.offsetWidth, h = card.offsetHeight, il = img.offsetLeft, it = img.offsetTop;
-					var full = document.documentElement.clientWidth;
-					// 카드가 풀폭(full)일 때 이미지도 카드 중심 기준으로 f배 커졌다가 원래(맞춤) 크기로 돌아온다. 3% 여유를 둬 가장자리가 비지 않게 한다.
-					var f = full / w * 1.03, d = (full - w) / 2;
-					var ex = f * (fit.tx + il - w / 2) + w / 2 + d - il;
-					var ey = f * (fit.ty + it - h / 2) + h / 2 - it;
-					var from = 'translate(' + ex + 'px,' + ey + 'px) scale(' + (f * fit.k) + ')';
-					var to = 'translate(' + fit.tx + 'px,' + fit.ty + 'px) scale(' + fit.k + ')';
-					var an = img.animate([
-						{ transform: from, offset: 0 },
-						{ transform: from, offset: 0.2, easing: 'cubic-bezier(.65,0,.35,1)' },
-						{ transform: to, offset: 1 }
-					], { duration: 1300, easing: 'linear', fill: 'both' });
-					an.onfinish = function () { an.cancel(); };
-				}
-				sl.classList.add('is-entering');
+				playEnter(slides[target]);
 				busy = false;
 				schedule();
+				if (pending !== null) { var t = pending; pending = null; goSlide(t); } // 전환 중에 스크롤로 다른 서비스 위치에 도착했으면 이어서 맞춘다
 			}, OUT);
+		}
+
+		/* PC: 서비스 영역이 화면에 고정된 뒤 스크롤하면 1→2→3→4 로 전환되고, 4번을 지나야 #5 가 올라온다(위로 스크롤하면 반대로).
+		   #5 위에 빈 스크롤 구간(#5 의 margin-top = 3.5단계)을 두어 그동안 서비스 영역이 고정돼 있고, 구간 안의 스크롤 위치로 보여줄 서비스를 정한다.
+		   한 단계 = 화면 높이의 60%. 단계 중간(0.5, 1.5, 2.5)을 지날 때 다음 서비스로 바뀐다.
+		   스크롤하지 않는 동안은 자동 진행(메뉴 항목을 다 돌면 다음 서비스)이 그대로 동작하고, 스크롤로 다른 단계에 들어설 때만 그 단계의 서비스로 맞춘다. */
+		var section = root.closest('.service') || root;
+		var nextSec = $('.main-page > .case');
+		var STEP_RATE = 0.6, HOLD = slides.length - 0.5;
+		var scrollMode = false, step = 0, scrollRaf = 0, lastIdx = -1, pending = null;
+		function scrollBase() { // 구간이 시작되는(서비스가 고정되는) 스크롤 위치
+			var gap = parseFloat(nextSec.style.marginTop) || 0;
+			return window.scrollY + (nextSec.getBoundingClientRect().top - gap) - window.innerHeight;
+		}
+		function syncScroll() {
+			if (!scrollMode) return;
+			var p = (window.scrollY - scrollBase()) / step;
+			if (p < 0) { lastIdx = -1; return; } // 아직 서비스 영역에 도착 전(다시 들어오면 1번부터)
+			var t = Math.max(0, Math.min(slides.length - 1, Math.round(p)));
+			if (t === lastIdx) return; // 같은 단계 안에서는 자동 진행을 방해하지 않음
+			lastIdx = t;
+			if (busy) pending = t; else goSlide(t);
+		}
+		function layoutScroll() {
+			scrollMode = !!nextSec && !isMobile() && getComputedStyle(section).position === 'sticky';
+			step = Math.round(window.innerHeight * STEP_RATE);
+			if (nextSec) {
+				if (scrollMode) nextSec.style.marginTop = Math.round(step * HOLD) + 'px';
+				else nextSec.style.removeProperty('margin-top');
+			}
+			syncScroll();
+		}
+		/* 페이징 이전/다음: 스크롤 구간에서는 해당 서비스 위치로 스크롤해 이동(스크롤 위치와 화면이 어긋나지 않게) */
+		function goTo(t) {
+			goSlide(t);
+			if (!scrollMode) return;
+			window.scrollTo({ top: Math.round(scrollBase() + t * step), behavior: reduce ? 'auto' : 'smooth' });
 		}
 
 		slides.forEach(function (el, s) {
@@ -580,17 +634,31 @@
 			});
 			var p = $('[data-service-paging]', el);
 			if (p) {
-				$('.is-next', p).addEventListener('click', function () { goSlide((state.slide + 1) % slides.length); });
-				$('.is-prev', p).addEventListener('click', function () { goSlide((state.slide - 1 + slides.length) % slides.length); });
+				$('.is-next', p).addEventListener('click', function () { goTo((state.slide + 1) % slides.length); });
+				$('.is-prev', p).addEventListener('click', function () { goTo((state.slide - 1 + slides.length) % slides.length); });
 			}
 		});
 		render();
+		layoutScroll();
+		window.addEventListener('scroll', function () {
+			if (!scrollRaf) scrollRaf = window.requestAnimationFrame(function () { scrollRaf = 0; syncScroll(); });
+		}, { passive: true });
+		window.addEventListener('resize', layoutScroll);
 		if ('IntersectionObserver' in window) {
 			new IntersectionObserver(function (entries) {
 				visible = entries[0].isIntersecting;
 				schedule();
 			}, { threshold: 0.3 }).observe(root);
-		} else { visible = true; schedule(); }
+			/* 스크롤로 서비스 박스가 처음 보일 때도 페이징 이동처럼 풀폭·직각 → 라운드 박스로 등장(PC). 그 전까지 박스는 css 에서 숨김(.service:not(.is-svc-in)) */
+			var firstCard = $('.service-card', slides[state.slide]);
+			var enterIo = new IntersectionObserver(function (entries) {
+				if (!entries[0].isIntersecting) return;
+				enterIo.disconnect();
+				root.classList.add('is-svc-in');
+				if (!isMobile() && !reduce) playEnter(slides[state.slide]);
+			}, { threshold: 0.35 });
+			if (firstCard) enterIo.observe(firstCard); else root.classList.add('is-svc-in');
+		} else { visible = true; root.classList.add('is-svc-in'); schedule(); }
 	}
 
 	/* ---------- 케이스 슬라이더 (임시: 모바일은 가로 스크롤, PC 는 버튼으로 이동) ---------- */
@@ -718,6 +786,30 @@
 		if ('ResizeObserver' in window) { var ro = new ResizeObserver(apply); sticks.forEach(function (el) { ro.observe(el); }); }
 	}
 
+	/* PC: 다음 영역이 올라와 화면 중간쯤까지 덮으면, 그때부터 덮이는 영역도 스크롤의 절반 속도로 천천히 위로 올라간다. 다음 영역이 멈추면(sticky) 같이 멈춘다.
+	   #2(stage-2) ← #3, #3 ← #4, #4 ← #5, #5 ← #6. 고정(sticky)이 아닌 구간(예: 768~1023 의 #3)은 그냥 스크롤되므로 제외. */
+	function initStageDrift() {
+		var order = $$('.stage-2, .main-page > .theme, .main-page > .service, .main-page > .case, .main-page > .news');
+		if (order.length < 2) return;
+		var pairs = [];
+		for (var n = 0; n < order.length - 1; n++) pairs.push([order[n], order[n + 1]]);
+		var RATE = 0.5, raf = 0;
+		var update = function () {
+			raf = 0;
+			var mobile = isMobile(), vh = window.innerHeight;
+			pairs.forEach(function (p) {
+				var el = p[0], next = p[1];
+				if (mobile || getComputedStyle(el).position !== 'sticky') { el.style.removeProperty('transform'); return; }
+				var shift = Math.max(0, vh / 2 - next.getBoundingClientRect().top) * RATE; // 다음 영역 윗변이 화면 중간을 지난 만큼의 절반
+				el.style.transform = shift ? 'translate3d(0,' + (-shift).toFixed(1) + 'px,0)' : '';
+			});
+		};
+		var req = function () { if (!raf) raf = window.requestAnimationFrame(update); };
+		window.addEventListener('scroll', req, { passive: true });
+		window.addEventListener('resize', req);
+		update();
+	}
+
 	function init() {
 		initHeroVideo();
 		initVisual();
@@ -731,6 +823,7 @@
 		initFooter();
 		initReveal();
 		initStages();
+		initStageDrift();
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
