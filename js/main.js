@@ -213,8 +213,32 @@
 		var header = $('[data-header]');
 		var btn = $('[data-menu-btn]');
 		if (!header) return;
-		var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 10); };
-		window.addEventListener('scroll', onScroll, { passive: true });
+		/* 헤더 뒤에 깔린 콘텐츠 배경이 밝으면(흰색 계열) .is-light → 흰 배경·검정 글자로 반전.
+		   헤더 세로 중앙, 왼쪽 끝 지점 아래에 있는 요소에서 위로 올라가며 처음 만나는 불투명 배경색의 밝기로 판단한다. */
+		var bgLight = function () {
+			var y = header.offsetHeight / 2;
+			var els = document.elementsFromPoint(5, y);
+			for (var i = 0; i < els.length; i++) {
+				if (header.contains(els[i])) continue;
+				for (var el = els[i]; el && el !== document.documentElement; el = el.parentElement) {
+					var m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+					if (m && (m[3] === undefined || +m[3] > 0.5)) {
+						return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > 0.6;
+					}
+				}
+				break;
+			}
+			return false;
+		};
+		var hdRaf = 0;
+		var onScroll = function () {
+			hdRaf = 0;
+			header.classList.toggle('is-scrolled', window.scrollY > 10);
+			header.classList.toggle('is-light', bgLight());
+		};
+		var reqScroll = function () { if (!hdRaf) hdRaf = window.requestAnimationFrame(onScroll); };
+		window.addEventListener('scroll', reqScroll, { passive: true });
+		window.addEventListener('resize', reqScroll);
 		onScroll();
 		if (!btn) return;
 		var closeTimer = 0;
@@ -487,6 +511,15 @@
 				sl.style.setProperty('--svc-k', k.toFixed(4));
 				sl.style.setProperty('--svc-tx', fit.tx.toFixed(2) + 'px');
 				sl.style.setProperty('--svc-ty', fit.ty.toFixed(2) + 'px');
+				/* 등장 시작(카드가 좌우 풀폭) 상태용: 이미지가 풀폭 카드를 다 덮도록 키우고, 화면상 중심은 최종 위치와 같게 둔다.
+				   (이미지 폭이 카드보다 좁으면 등장 초반 오른쪽이 비어 보였음 — 특히 4번) */
+				var W0 = (card.offsetParent || sl).clientWidth, c1 = card.offsetLeft;
+				var k0 = Math.max(k, W0 / iw, H / ih), wS = iw * k0, hS = ih * k0;
+				var cx = c1 + il + fit.tx + iw * k / 2, cy = it + fit.ty + ih * k / 2;
+				var L0 = Math.min(0, Math.max(W0 - wS, cx - wS / 2)), T0 = Math.min(0, Math.max(H - hS, cy - hS / 2));
+				sl.style.setProperty('--svc-k0', k0.toFixed(4));
+				sl.style.setProperty('--svc-tx0', (L0 - il).toFixed(2) + 'px');
+				sl.style.setProperty('--svc-ty0', (T0 - it).toFixed(2) + 'px');
 			});
 		}
 		fitImages();
@@ -529,7 +562,7 @@
 
 		/* 서비스 전환(PC): 현재 서비스 박스가 블러로 사라진 뒤(OUT), 다음 서비스 박스가 좌우 풀폭에서 원래 라운드 박스 크기로 줄어들며 등장(css service-card-in).
 		   페이징 이전/다음은 메뉴 항목을 거치지 않고 바로 다음/이전 서비스로 이동한다. 모바일은 4개가 세로로 모두 보이므로 전환 없이 항목만 바꾼다. */
-		var OUT = 450, ITEM_MS = 4000;
+		var OUT = 450, ITEM_MS = 2500; // 메뉴 항목 하나를 보여주는 시간(4초 → 2.5초로 단축)
 		var busy = false, timer = 0, visible = false, swapTimer = 0;
 		var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -698,7 +731,7 @@
 		};
 		var schedule = function () {
 			window.clearTimeout(timer);
-			if (!visible || reduce) return;
+			if (!visible || reduce || !ready) return; // 첫 펼쳐짐 전에는 자동 이동하지 않음
 			timer = window.setTimeout(function () { move(1); }, INTERVAL);
 		};
 		var move = function (dir) {
@@ -731,8 +764,34 @@
 			}
 			window.setTimeout(done, reduce ? 0 : DUR + 30);
 		};
-		$('.is-next', paging).addEventListener('click', function () { move(1); });
-		$('.is-prev', paging).addEventListener('click', function () { move(-1); });
+		/* 첫 등장(우리은행 Dream 페이지 썸네일 방식): 목록이 오른쪽으로 밀려 있고 첫 카드만 제 폭, 나머지는 절반 폭(내용 숨김)으로 대기(.is-compact)
+		   → #5 영역이 80% 정도 보이면 목록이 왼쪽으로 미끄러지며 카드들이 제 폭으로 늘어난다.
+		   펼쳐짐이 끝나야(ready) 자동 이동·이전/다음 버튼이 동작한다. */
+		var section = track.closest('.case') || track;
+		var VISIBLE = 0.8, EXPAND_DELAY = 200, EXPAND_MS = 1500;
+		var ready = reduce, spreading = false;
+		function fullyVisible() { // #5 영역이 80% 이상 보이면(영역이 화면보다 크면 화면 높이 기준)
+			var vh = window.innerHeight, r = section.getBoundingClientRect();
+			var seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+			return seen >= Math.min(r.height, vh) * VISIBLE;
+		}
+		function spread() {
+			spreading = true;
+			window.setTimeout(function () { track.classList.remove('is-compact'); }, EXPAND_DELAY);
+			window.setTimeout(function () {
+				spreading = false; ready = true;
+				schedule();
+			}, EXPAND_DELAY + EXPAND_MS);
+		}
+		function checkSpread() { if (!ready && !spreading && fullyVisible()) spread(); }
+		if (!ready) {
+			track.classList.add('is-compact');
+			window.addEventListener('scroll', checkSpread, { passive: true });
+			window.addEventListener('resize', checkSpread);
+			checkSpread();
+		}
+		$('.is-next', paging).addEventListener('click', function () { if (ready) move(1); });
+		$('.is-prev', paging).addEventListener('click', function () { if (ready) move(-1); });
 		if ('IntersectionObserver' in window) {
 			new IntersectionObserver(function (entries) {
 				visible = entries[0].isIntersecting;

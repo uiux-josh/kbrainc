@@ -64,6 +64,18 @@ em { font-style: normal; }
 .header-logo-mark img { position: absolute; left: 0; top: 0; width: 26.88%; height: 100%; }
 .header-logo-word img { position: absolute; left: 31.87%; top: 26.86%; width: 68.13%; height: 47.25%; }
 .header-gnb-list { display: flex; gap: 70px; font-size: 20px; font-weight: 700; line-height: normal; white-space: nowrap; }
+/* GNB 호버(PC): 밝은 보라 글자 + 2px 언더라인이 가운데에서 양옆으로 그려짐 */
+@media (min-width: 1025px) {
+	/* 호버 색은 #1 보라(#7f79ff)보다 한 톤 밝게. 굵기는 font-weight 를 바꾸면 글자 폭이 달라져 옆 메뉴가 밀리므로 외곽선(text-stroke)으로 두껍게 */
+	.header-gnb-list { --gnb-hover: #a5a1ff; }
+	.header-gnb-list a { position: relative; display: block; -webkit-text-stroke: 0 transparent; transition: color .3s ease, -webkit-text-stroke .3s ease; }
+	.header-gnb-list a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; background: var(--gnb-hover); transform: scaleX(0); transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+	.header-gnb-list a:hover, .header-gnb-list a:focus-visible { color: var(--gnb-hover); -webkit-text-stroke: .3px var(--gnb-hover); }
+	.header-gnb-list a:hover::after, .header-gnb-list a:focus-visible::after { transform: scaleX(1); }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
+	.header-gnb-list a, .header-gnb-list a::after { transition: none; }
+}
 .header-util { display: flex; align-items: center; gap: 20px; }
 .header-lang { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
 .header-lang a { line-height: normal; }
@@ -71,6 +83,19 @@ em { font-style: normal; }
 .header-lang-bar { width: 1px; height: 12px; object-fit: fill; }
 .header-btn { display: flex; align-items: center; height: 30px; padding: 0 16px; border-radius: 15px; background: #fff; color: #333; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .header-menu-btn { display: none; }
+/* 헤더 반전(js initHeader .is-light): 헤더 뒤 콘텐츠 배경이 흰색 계열이면 흰 배경 + 검정에 가까운 요소. 모바일 메뉴가 열려 있을 땐 어두운 상태 유지 */
+.header { transition: background .3s, color .3s, border-color .3s; }
+.header-logo-word img, .header-lang > img:first-child { transition: filter .3s, opacity .3s; }
+.header-logo-word img.is-dark { opacity: 0; } /* 워드마크: 밝은 헤더에서는 흰색 → #002d54(남색) 이미지로 교차 */
+.header-btn { transition: background .3s, color .3s; }
+.header-menu-btn i { transition: background-color .3s; }
+.header.is-light:not(.is-open) { background: rgba(255,255,255,.98); color: #111; border-bottom-color: rgba(0,0,0,.08); }
+.header.is-light:not(.is-open) .header-lang > img:first-child { filter: brightness(0) opacity(.9); }
+.header.is-light:not(.is-open) .header-logo-word img { opacity: 0; }
+.header.is-light:not(.is-open) .header-logo-word img.is-dark { opacity: 1; }
+.header.is-light:not(.is-open) .header-btn { background: #111; color: #fff; }
+.header.is-light:not(.is-open) .header-menu-btn i { background-color: #111; }
+.header.is-light:not(.is-open) .header-gnb-list { --gnb-hover: var(--purple); }
 
 /* ---------- #1 Visual : 1920×991 ---------- */
 .visual { position: relative; height: 991px; padding-top: var(--header-h); background: #000; overflow: hidden; color: #fff; }
@@ -661,6 +686,7 @@ em { font-style: normal; }
 	.case-track::-webkit-scrollbar { display: none; }
 	.case-list { gap: 20px; padding-right: 15px; }
 	.case-card { width: 260px; height: 312px; padding: 20px 30px; }
+	.main-page .case-track { --case-w: 260px; } /* 첫 등장(좁게 모였다 펼쳐짐) 계산용 카드 폭 */
 	.case-card-cat { font-size: 16px; }
 	.case-card-body { gap: 10px; }
 	.case-card-title { font-size: 20px; }
@@ -705,9 +731,20 @@ em { font-style: normal; }
 .reveal.is-revealed :is(.theme-right > *, .service-card, .case-track, .news-list) { animation-delay: .15s; }
 .reveal.is-revealed .case-paging { animation-delay: .3s; }
 @keyframes reveal-up { from { opacity: 0; translate: 0 70px; } to { opacity: 1; translate: 0 0; } }
+/* #5 케이스 썸네일 첫 등장(참고: 우리은행 '우리의 미래' 썸네일): 처음엔 묶음이 오른쪽으로 밀려 있고(.is-compact)
+   첫 장만 원래 폭, 나머지는 절반 폭으로 좁게 붙어 있다(내용은 숨김). #5 가 80% 정도 보이면(js initCase) 묶음이 왼쪽 제자리로 밀려가면서
+   좁은 카드들이 원래 폭으로 늘어나 펼쳐지고, 내용이 나타난다. 그 뒤로는 한 칸씩 자동 이동. 배경 이미지는 cover 라 폭이 늘며 더 드러난다. */
+.case-track { --case-w: 500px; }
+.case-list { transition: margin-left .9s cubic-bezier(.65, 0, .35, 1); }
+.case-card { transition: width .9s cubic-bezier(.65, 0, .35, 1); }
+.case-card > * { transition: opacity .5s ease .6s; } /* 펼쳐진 뒤에 내용이 나타남 */
+.case-track.is-compact .case-list { margin-left: calc(var(--case-w) * .6); }
+.case-track.is-compact .case-card:not(:first-child) { width: calc(var(--case-w) * .5); }
+.case-track.is-compact .case-card:not(:first-child) > * { opacity: 0; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
 	.reveal :is(.theme-left, .theme-right > *, .service-slide > *, .case-head, .case-track, .case-paging, .news-head, .news-list) { opacity: 1; }
 	.reveal.is-revealed :is(.theme-left, .theme-right > *, .service-slide > *, .case-head, .case-track, .case-paging, .news-head, .news-list) { animation: none; }
+	.case-list, .case-card, .case-card > * { transition: none; }
 }
 
 /* #4 서비스 전환(PC, js initService): 이전 서비스는 블러로 사라지고(is-leaving), 다음 서비스 박스는 좌우 풀폭·직각에서 원래 라운드 박스 크기로 줄어들며 등장(is-entering) */
@@ -730,6 +767,14 @@ em { font-style: normal; }
 	.service-bg img { transform-origin: 0 0; transform: translate(var(--svc-tx, 0px), var(--svc-ty, 0px)) scale(var(--svc-k, 1)); }
 }
 @keyframes service-bg-in { 0%, 20% { border-radius: 0; animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 100% { border-radius: 20px; } }
+/* 이미지: 풀폭 카드를 덮는 크기(--svc-*0, js fitImages)에서 카드와 같은 타이밍으로 최종 크기로 줄어듦 → 등장 중 가장자리가 비지 않음 */
+@media (min-width: 768px) {
+	.main-page .service .service-slide.is-entering .service-bg img { animation: service-img-in 1.3s linear both; }
+}
+@keyframes service-img-in {
+	0%, 20% { transform: translate(var(--svc-tx0, 0px), var(--svc-ty0, 0px)) scale(var(--svc-k0, 1)); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+	100% { transform: translate(var(--svc-tx, 0px), var(--svc-ty, 0px)) scale(var(--svc-k, 1)); }
+}
 @media (prefers-reduced-motion: reduce) {
 	.main-page .service .service-slide.is-leaving .service-card, .main-page .service .service-slide.is-entering * { animation: none; }
 }
