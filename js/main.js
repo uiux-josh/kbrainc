@@ -217,7 +217,16 @@
 		window.addEventListener('scroll', onScroll, { passive: true });
 		onScroll();
 		if (!btn) return;
+		var closeTimer = 0;
 		var setOpen = function (open) {
+			var was = header.classList.contains('is-open');
+			// 닫힐 때만 X → 햄버거 회전 연출(css .is-closing) 후 클래스 정리
+			window.clearTimeout(closeTimer);
+			header.classList.remove('is-closing');
+			if (was && !open) {
+				header.classList.add('is-closing');
+				closeTimer = window.setTimeout(function () { header.classList.remove('is-closing'); }, 650);
+			}
 			header.classList.toggle('is-open', open);
 			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 			btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
