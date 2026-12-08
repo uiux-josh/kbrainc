@@ -356,7 +356,7 @@ em { font-style: normal; }
 .theme-qa > div { display: flex; flex-direction: column; gap: 10px; }
 .theme-qa dt { font-size: 16px; font-weight: 700; line-height: normal; color: var(--navy); }
 .theme-qa dd { font-size: 20px; font-weight: 500; line-height: normal; }
-.theme-ax { padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #fff; border-top: 1px solid #c9cde5; border-bottom: 1px solid #c9cde5; }
+.theme-ax { padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid #c9cde5; }
 .theme-ax-label { font-size: 16px; font-weight: 700; line-height: normal; color: var(--navy); }
 .theme-ax-text { font-size: 20px; font-weight: 500; line-height: 30px; }
 .theme-agent { display: flex; flex-direction: column; gap: 10px; }
