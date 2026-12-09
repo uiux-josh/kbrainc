@@ -136,8 +136,9 @@ em { font-style: normal; }
 .visual-paging-bar:last-child { border-radius: 0 2px 2px 0; }
 /* 로딩바는 단색(--purple-light) */
 .visual-paging-bar i { position: absolute; inset: 0; background: var(--purple-light); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s ease; }
-/* 다음 슬라이드로 넘어가면 이전 바는 왼쪽 끝부터 오른쪽으로 짧아진다(기준점을 오른쪽으로 옮겨 줄어듦). 다시 채울 때는 왼쪽 기준으로 복귀 */
-.visual-paging-bar.is-reset i { transform-origin: 100% 50%; transition: transform var(--visual-dur, 5s) linear; } /* 다음 바가 채워지는 속도와 같게 줄어들어, 같은 길이의 바가 오른쪽으로 이동하는 것처럼 보임 */
+/* 현재 슬라이드의 바가 왼쪽→오른쪽으로 채워지고 앞 번호 바는 채워진 채 유지. 1번으로 돌아갈 때 뒤 번호 바는 줄어드는 연출 없이 바로 비워짐 */
+.visual-paging-bar.is-reset i { transition: none; }
+.visual-paging-bar.is-drain i { transform-origin: 100% 50%; transition: transform .13s linear; } /* 3→1: 왼쪽부터 오른쪽으로 빠지듯 리셋(js drainBars, 바마다 0.13s 차례로) */
 .visual-paging-bar.is-done i { transform: scaleX(1); }
 .visual-paging-bar.is-active i { animation: visual-fill var(--visual-dur, 5s) linear forwards; }
 .visual-paging-count { display: flex; align-items: center; gap: 10px; padding: 0 20px; white-space: nowrap; }

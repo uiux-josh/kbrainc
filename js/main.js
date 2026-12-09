@@ -159,9 +159,15 @@
 				sl.classList.toggle('is-active', i === n);
 			});
 			btns.forEach(function (b, i) { b.classList.toggle('is-active', i === n); });
-			/* 같은 크기의 바가 옮겨 가듯이: 이전 바는 왼쪽→오른쪽으로 사라지고(is-reset), 새 바는 왼쪽→오른쪽으로 채워진다 */
+			/* 현재 바가 왼쪽→오른쪽으로 채워지고, 앞 번호 바는 채워진 채로 유지(is-done). 뒤 번호 바는 바로 비움(is-reset) → 1번으로 돌아가면 전부 초기화 */
 			bars.forEach(function (b, i) {
+				if (b.classList.contains('is-drain')) { // 3→1 리셋 연출이 끝난 바 정리(이미 비어 있음)
+					var f = $('i', b);
+					b.classList.remove('is-drain');
+					f.style.transform = ''; f.style.transitionDelay = '';
+				}
 				if (i === n) { b.classList.remove('is-reset', 'is-done'); return; }
+				if (i < n) { b.classList.remove('is-active', 'is-reset'); b.classList.add('is-done'); return; }
 				if (b.classList.contains('is-active') || b.classList.contains('is-done')) {
 					b.classList.remove('is-active', 'is-done');
 					b.classList.add('is-reset');
@@ -172,9 +178,28 @@
 			if (slides[n].querySelector('.visual-num')) runCount();
 		}
 
+		/* 3 → 1 로 넘어갈 때만: 채워진 보라 바가 왼쪽부터 오른쪽으로 빠르게 빠져나가듯 비워진 뒤(슬라이드 전환 0.45s 동안) 1번 바가 다시 채워진다.
+		   지금 보이는 크기(채우는 중이면 그 길이)에서 시작해 바마다 차례로(0.13s씩) 오른쪽 기준으로 줄어든다. */
+		var DRAIN = 130;
+		function drainBars() {
+			if (reduce) return;
+			bars.forEach(function (b, i) {
+				var f = $('i', b);
+				// 시작값도 scaleX() 형태로: matrix() → scaleX(0) 는 보간이 안 돼 전환 없이 즉시 바뀜
+				var m = getComputedStyle(f).transform;
+				f.style.transform = 'scaleX(' + (m === 'none' ? 1 : new DOMMatrix(m).a) + ')';
+				b.classList.remove('is-active', 'is-done', 'is-reset');
+				b.classList.add('is-drain');
+				f.style.transitionDelay = (i * DRAIN) + 'ms';
+			});
+			void root.offsetWidth;
+			bars.forEach(function (b) { $('i', b).style.transform = 'scaleX(0)'; });
+		}
+
 		function go(n) {
 			if (busy || n === cur) return;
 			busy = true;
+			if (n === 0 && cur === slides.length - 1) drainBars();
 			setBg(n);
 			slides[cur].classList.add('is-leaving');
 			setTimeout(function () { show(n); busy = false; }, 450);
