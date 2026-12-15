@@ -240,6 +240,7 @@
 		if (!header) return;
 		/* 헤더 뒤에 깔린 콘텐츠 배경이 밝으면(흰색 계열) .is-light → 흰 배경·검정 글자로 반전.
 		   헤더 세로 중앙, 왼쪽 끝 지점 아래에 있는 요소에서 위로 올라가며 처음 만나는 불투명 배경색의 밝기로 판단한다. */
+		var isSub = !!$('.sub-page');
 		var bgLight = function () {
 			var y = header.offsetHeight / 2;
 			var els = document.elementsFromPoint(5, y);
@@ -255,11 +256,35 @@
 			}
 			return false;
 		};
+		/* PC 2뎁스 메뉴: 1뎁스 칸에 마우스/키보드 포커스가 오면 그 메뉴의 레이어를 열고(.is-on) 헤더를 흰색+뒤 화면 딤(.is-gnb-on).
+		   칸을 벗어나면 짧게 기다렸다 닫는다(옆 메뉴로 옮겨 가는 동안 깜빡이지 않게). Esc 로 닫기 */
+		var gnbItems = $$('.header-gnb-list > li', header);
+		var mqPC = window.matchMedia('(min-width: 1025px)');
+		var gnbTimer = 0;
+		var openGnb = function (li) {
+			window.clearTimeout(gnbTimer);
+			gnbItems.forEach(function (x) { x.classList.toggle('is-on', x === li); });
+			header.classList.toggle('is-gnb-on', !!li);
+		};
+		var closeGnbSoon = function () { window.clearTimeout(gnbTimer); gnbTimer = window.setTimeout(function () { openGnb(null); }, 120); };
+		gnbItems.forEach(function (li) {
+			if (!$('.header-sub', li)) return;
+			li.addEventListener('mouseenter', function () { if (mqPC.matches) openGnb(li); });
+			li.addEventListener('mouseleave', function () { if (mqPC.matches) closeGnbSoon(); });
+			li.addEventListener('focusin', function () { if (mqPC.matches) openGnb(li); });
+			li.addEventListener('focusout', function (e) { if (mqPC.matches && !li.contains(e.relatedTarget)) closeGnbSoon(); });
+		});
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && header.classList.contains('is-gnb-on')) openGnb(null); });
+		mqPC.addEventListener('change', function () { openGnb(null); });
+		/* 현재 페이지 1뎁스 표시: <body data-gnb-current="2"> → 2번째 메뉴(.is-current) */
+		var curIdx = parseInt(document.body.getAttribute('data-gnb-current'), 10);
+		if (curIdx && gnbItems[curIdx - 1]) gnbItems[curIdx - 1].classList.add('is-current');
+
 		var hdRaf = 0;
 		var onScroll = function () {
 			hdRaf = 0;
 			header.classList.toggle('is-scrolled', window.scrollY > 10);
-			header.classList.toggle('is-light', bgLight());
+			header.classList.toggle('is-light', isSub || bgLight()); // 서브페이지는 항상 흰 GNB
 		};
 		var reqScroll = function () { if (!hdRaf) hdRaf = window.requestAnimationFrame(onScroll); };
 		window.addEventListener('scroll', reqScroll, { passive: true });
@@ -277,11 +302,52 @@
 				closeTimer = window.setTimeout(function () { header.classList.remove('is-closing'); }, 650);
 			}
 			header.classList.toggle('is-open', open);
+			document.documentElement.classList.toggle('is-menu-open', open); // 뒤 페이지 스크롤 잠금
 			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 			btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
 		};
 		btn.addEventListener('click', function () { setOpen(!header.classList.contains('is-open')); });
 		$$('.header-gnb a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+		/* 펼침메뉴 1뎁스 화살표: 하위메뉴 접기/펼치기(기본 펼침, 화살표 ^ = 펼침) */
+		$$('.header-gnb-toggle').forEach(function (t) {
+			var sub = document.getElementById(t.getAttribute('aria-controls'));
+			if (!sub) return;
+			t.addEventListener('click', function () {
+				var open = t.getAttribute('aria-expanded') !== 'true';
+				t.setAttribute('aria-expanded', open ? 'true' : 'false');
+				sub.classList.toggle('is-collapsed', !open);
+			});
+		});
+		// PC 폭으로 넓어지면 열린 메뉴 상태 정리(스크롤 잠금 해제)
+		window.matchMedia('(min-width: 1025px)').addEventListener('change', function (e) { if (e.matches) setOpen(false); });
+	}
+
+	/* ---------- 서브페이지 Hero ----------
+	   - 페이지 맨 위(히어로가 GNB 바로 아래)일 때 GNB 하단 1px 선 숨김(.is-line-hidden)
+	   - 스크롤하면 히어로가 좌우 여백·라운드가 줄며 가로 100% 로 넓어지면서 위로 올라감(--hp: 0→1, 스크롤 EXPAND px 동안) */
+	function initSubHero() {
+		var hero = $('.sub-hero');
+		var header = $('[data-header]');
+		var tab = hero && $('.sub-tab', hero);
+		if (!hero || !header || !tab) return;
+		var EXPAND = 220;
+		var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var raf = 0;
+		var update = function () {
+			raf = 0;
+			var y = Math.max(0, window.scrollY);
+			var p = reduce ? 0 : Math.min(1, y / EXPAND);
+			p = 1 - Math.pow(1 - p, 2); // 처음엔 빠르게, 끝에서 부드럽게
+			hero.style.setProperty('--hp', p.toFixed(4));
+			header.classList.toggle('is-line-hidden', y < 5);
+			// 탭 바(글래스 배경+3차 메뉴)가 GNB 아래에 닿으면 그 자리에 고정
+			var tabTop = hero.getBoundingClientRect().bottom - tab.offsetHeight;
+			hero.classList.toggle('is-tab-fixed', tabTop <= header.offsetHeight);
+		};
+		var req = function () { if (!raf) raf = window.requestAnimationFrame(update); };
+		window.addEventListener('scroll', req, { passive: true });
+		window.addEventListener('resize', req);
+		update();
 	}
 
 	/* ---------- Clients 로고 마퀴 ----------
@@ -910,6 +976,7 @@
 		initAward();
 		initClients();
 		initHeader();
+		initSubHero();
 		initTheme();
 		initService();
 		initCase();

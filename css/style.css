@@ -64,17 +64,17 @@ em { font-style: normal; }
 .header-logo-mark img { position: absolute; left: 0; top: 0; width: 26.88%; height: 100%; }
 .header-logo-word img { position: absolute; left: 31.87%; top: 26.86%; width: 68.13%; height: 47.25%; }
 .header-gnb-list { display: flex; gap: 70px; font-size: 20px; font-weight: 700; line-height: normal; white-space: nowrap; }
-/* GNB 호버(PC): 밝은 보라 글자 + 2px 언더라인이 가운데에서 양옆으로 그려짐 */
+/* GNB 호버(PC): 밝은 보라 글자 + 2px 언더라인이 가운데에서 양옆으로 그려짐. 하위메뉴가 열린 메뉴(.is-on)·현재 페이지 메뉴(.is-current)도 같은 표시 */
 @media (min-width: 1025px) {
 	/* 호버 색은 #1 보라(#7f79ff)보다 한 톤 밝게. 굵기는 font-weight 를 바꾸면 글자 폭이 달라져 옆 메뉴가 밀리므로 외곽선(text-stroke)으로 두껍게 */
 	.header-gnb-list { --gnb-hover: #a5a1ff; }
-	.header-gnb-list a { position: relative; display: block; -webkit-text-stroke: 0 transparent; transition: color .3s ease, -webkit-text-stroke .3s ease; }
-	.header-gnb-list a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; background: var(--gnb-hover); transform: scaleX(0); transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
-	.header-gnb-list a:hover, .header-gnb-list a:focus-visible { color: var(--gnb-hover); -webkit-text-stroke: .3px var(--gnb-hover); }
-	.header-gnb-list a:hover::after, .header-gnb-list a:focus-visible::after { transform: scaleX(1); }
+	.header-gnb-1st > a { position: relative; display: block; -webkit-text-stroke: 0 transparent; transition: color .3s ease, -webkit-text-stroke .3s ease; }
+	.header-gnb-1st > a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; background: var(--gnb-hover); transform: scaleX(0); transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+	.header-gnb-1st > a:hover, .header-gnb-1st > a:focus-visible, .header-gnb-list > li:is(.is-on, .is-current) > .header-gnb-1st > a { color: var(--gnb-hover); -webkit-text-stroke: .3px var(--gnb-hover); }
+	.header-gnb-1st > a:hover::after, .header-gnb-1st > a:focus-visible::after, .header-gnb-list > li:is(.is-on, .is-current) > .header-gnb-1st > a::after { transform: scaleX(1); }
 }
 @media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
-	.header-gnb-list a, .header-gnb-list a::after { transition: none; }
+	.header-gnb-1st > a, .header-gnb-1st > a::after { transition: none; }
 }
 .header-util { display: flex; align-items: center; gap: 20px; }
 .header-lang { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
@@ -83,19 +83,43 @@ em { font-style: normal; }
 .header-lang-bar { width: 1px; height: 12px; object-fit: fill; }
 .header-btn { display: flex; align-items: center; height: 30px; padding: 0 16px; border-radius: 15px; background: #fff; color: #333; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .header-menu-btn { display: none; }
-/* 헤더 반전(js initHeader .is-light): 헤더 뒤 콘텐츠 배경이 흰색 계열이면 흰 배경 + 검정에 가까운 요소. 모바일 메뉴가 열려 있을 땐 어두운 상태 유지 */
+.header-sub, .header-gnb-toggle, .header-gnb-btn { display: none; } /* 모바일 펼침메뉴 전용(≤1024 에서 노출) */
+.header-sub-3rd a { display: block; } /* li 가 1뎁스 글자 크기(20/30px) 줄높이를 물려받아 간격이 벌어지지 않게 */
+html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 페이지 스크롤 잠금 */
+/* PC 2뎁스 메뉴(피그마 2nd menu 351:1187): 1뎁스에 마우스를 올리면(js .is-on) 헤더 아래 가운데에 흰 레이어로 펼쳐지고,
+   헤더는 흰색(.is-gnb-on), 헤더 아래 화면 전체는 살짝 어두워진다(::after). 3뎁스 호버 = 하늘색(#44a4ff) */
+@media (min-width: 1025px) {
+	.header-gnb-list > li { display: flex; align-items: center; height: var(--header-h); } /* 메뉴 칸을 헤더 높이만큼 → 1뎁스에서 레이어로 내려가는 동안 호버가 끊기지 않음 */
+	.header-sub { display: block; position: absolute; z-index: 2; left: 50%; top: calc(100% + 1px); padding: 40px 50px; border-radius: 0 0 10px 10px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.1); color: #111; line-height: normal; opacity: 0; visibility: hidden; transform: translate(-50%, -10px); transition: opacity .2s ease, transform .3s ease, visibility 0s linear .3s; }
+	.header-gnb-list > li.is-on > .header-sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .3s ease, transform .4s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
+	.header-sub-list { display: flex; gap: 80px; } /* 열 간격: 피그마 50px → 열이 뭉쳐 보여 80px 로 넓힘 */
+	.header-sub-list > li { display: flex; flex-direction: column; gap: 20px; }
+	.header-sub-2nd { font-size: 18px; font-weight: 600; color: #111; }
+	.header-sub-3rd { display: flex; flex-direction: column; gap: 14px; }
+	.header-sub-3rd a, .header-sub-desc { font-size: 16px; font-weight: 500; color: #444; }
+	.header-sub-3rd a { transition: color .2s; }
+	/* 3차 메뉴 호버: 크기·굵기 그대로 색만 하늘색(흰/검정 레이어 공통) */
+	.header .header-sub-3rd a:is(:hover, :focus-visible) { color: #44a4ff; }
+	.header::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 1px); height: 100vh; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s linear .3s; }
+	.header.is-gnb-on::after { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
+	.header-sub, .header-gnb-list > li.is-on > .header-sub, .header::after { transition: none; }
+}
+/* 헤더 반전(js initHeader .is-light): 헤더 뒤 콘텐츠 배경이 흰색 계열이면 흰 배경 + 검정에 가까운 요소. PC 메뉴 레이어가 열려 있을 때(.is-gnb-on)도 흰 헤더. 모바일 메뉴가 열려 있을 땐 어두운 상태 유지 */
 .header { transition: background .3s, color .3s, border-color .3s; }
 .header-logo-word img, .header-lang > img:first-child { transition: filter .3s, opacity .3s; }
 .header-logo-word img.is-dark { opacity: 0; } /* 워드마크: 밝은 헤더에서는 흰색 → #002d54(남색) 이미지로 교차 */
 .header-btn { transition: background .3s, color .3s; }
 .header-menu-btn i { transition: background-color .3s; }
-.header.is-light:not(.is-open) { background: rgba(255,255,255,.98); color: #111; border-bottom-color: rgba(0,0,0,.08); }
-.header.is-light:not(.is-open) .header-lang > img:first-child { filter: brightness(0) opacity(.9); }
-.header.is-light:not(.is-open) .header-logo-word img { opacity: 0; }
-.header.is-light:not(.is-open) .header-logo-word img.is-dark { opacity: 1; }
-.header.is-light:not(.is-open) .header-btn { background: #111; color: #fff; }
-.header.is-light:not(.is-open) .header-menu-btn i { background-color: #111; }
-.header.is-light:not(.is-open) .header-gnb-list { --gnb-hover: var(--purple); }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) { background: rgba(255,255,255,.98); color: #111; border-bottom-color: rgba(0,0,0,.1); }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) .header-lang > img:first-child { filter: brightness(0) opacity(.9); }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) .header-logo-word img { opacity: 0; }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) .header-logo-word img.is-dark { opacity: 1; }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) .header-btn { background: #111; color: #fff; }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) .header-menu-btn i { background-color: #111; }
+:is(.header.is-light, .header.is-gnb-on):not(.is-open) .header-gnb-list { --gnb-hover: var(--purple); }
+.header.is-line-hidden:not(.is-gnb-on):not(.is-open) { border-bottom-color: transparent; } /* 서브페이지: 히어로가 맨 위에 있을 때 GNB 하단 1px 선 숨김(js initSubHero) */
 
 /* ---------- #1 Visual : 1920×991 ---------- */
 .visual { position: relative; height: 991px; padding-top: var(--header-h); background: #000; overflow: hidden; color: #fff; }
@@ -451,11 +475,11 @@ em { font-style: normal; }
 .footer-top { height: 312px; padding: 100px max(100px, calc(50% - 860px)); background: #000; display: flex; justify-content: space-between; align-items: flex-start; }
 .footer-info { width: 340px; display: flex; flex-direction: column; gap: 20px; }
 .footer-slogan { font-size: 20px; font-weight: 700; line-height: 30px; white-space: nowrap; }
-.footer-copy { font-size: 16px; line-height: 30px; color: #666; }
+.footer-copy { font-size: 16px; line-height: 30px; color: #999; }
 .footer-right { display: flex; gap: 140px; }
-.footer-address { width: 340px; font-style: normal; font-size: 16px; line-height: 26px; color: #666; white-space: nowrap; }
+.footer-address { width: 340px; font-style: normal; font-size: 16px; line-height: 26px; color: #999; white-space: nowrap; }
 .footer-address strong { font-weight: 600; color: #999; }
-.footer-links { width: 300px; white-space: nowrap; font-size: 16px; line-height: 26px; color: #666; }
+.footer-links { width: 300px; white-space: nowrap; font-size: 16px; line-height: 26px; color: #999; }
 .footer-links li.is-strong { font-size: 18px; font-weight: 700; line-height: 30px; color: #fff; }
 .footer-bottom { position: relative; height: 331px; background: #fff; overflow: hidden; }
 .footer-logo { position: absolute; left: max(100px, calc(50% - 860px)); width: calc(100% - 325px); max-width: 1595px; aspect-ratio: 1595 / 298; top: -10px; }
@@ -532,19 +556,35 @@ em { font-style: normal; }
 	@keyframes ham-top-close { from { transform: translateY(7px) rotate(225deg); } to { transform: translateY(0) rotate(540deg); } } /* 540° = 가로(제자리와 같은 모양) */
 	@keyframes ham-bot-close { from { transform: translateY(-7px) rotate(-225deg); } to { transform: translateY(0) rotate(-540deg); } }
 	/* 메뉴: 헤더 아래에서 위→아래로 펼쳐진다(clip-path), 항목은 살짝 위에서 내려오며 차례로 나타남 */
-	.header-gnb { display: block; visibility: hidden; position: fixed; left: 0; right: 0; top: var(--header-h); padding: 20px 15px 30px; background: rgba(5,4,15,.96); clip-path: inset(0 0 100% 0); transition: clip-path .45s cubic-bezier(.65,0,.35,1), visibility 0s linear .45s; }
+	/* 펼침메뉴(피그마 menu open 351:1335): 헤더 아래 화면 끝까지, 내용이 길면 메뉴 안에서 세로 스크롤 */
+	.header-gnb { display: block; visibility: hidden; position: fixed; left: 0; right: 0; top: var(--header-h); max-height: calc(100vh - var(--header-h)); max-height: calc(100dvh - var(--header-h)); overflow-y: auto; overscroll-behavior: contain; padding: 20px 15px 40px; background: #05040f; clip-path: inset(0 0 100% 0); transition: clip-path .45s cubic-bezier(.65,0,.35,1), visibility 0s linear .45s; }
 	.header.is-open .header-gnb { visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .5s cubic-bezier(.22,.8,.3,1), visibility 0s; }
-	.header-gnb-list { flex-direction: column; gap: 0; font-size: 22px; }
-	.header-gnb-list a { display: block; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.15); }
-	.header-gnb-list li { opacity: 0; transform: translateY(-12px); transition: opacity .2s ease, transform .2s ease; }
-	.header.is-open .header-gnb-list li { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s cubic-bezier(.22,.8,.3,1); }
-	.header.is-open .header-gnb-list li:nth-child(1) { transition-delay: .12s; }
-	.header.is-open .header-gnb-list li:nth-child(2) { transition-delay: .18s; }
-	.header.is-open .header-gnb-list li:nth-child(3) { transition-delay: .24s; }
-	.header.is-open .header-gnb-list li:nth-child(4) { transition-delay: .3s; }
+	.header-gnb-list { flex-direction: column; gap: 20px; font-size: 30px; white-space: normal; }
+	.header-gnb-list > li { padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.2); }
+	.header-gnb-1st { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 5px; }
+	.header-gnb-1st > a { flex: 1 1 0; min-width: 0; font-size: 30px; font-weight: 700; line-height: 26px; }
+	.header-gnb-toggle { display: block; flex: none; width: 24px; height: 24px; background: url('../images/ico-menu-chevron.svg') 50% 50% / 24px 24px no-repeat; transition: transform .35s cubic-bezier(.22,.8,.3,1); }
+	.header-gnb-toggle[aria-expanded="false"] { transform: rotate(180deg); }
+	/* 하위메뉴 아코디언: grid 행 높이 1fr ↔ 0fr 로 부드럽게 접고 펼침(기본 펼침) */
+	.header-sub { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .4s cubic-bezier(.22,.8,.3,1), visibility 0s; }
+	.header-sub.is-collapsed { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s cubic-bezier(.65,0,.35,1), visibility 0s linear .35s; }
+	.header-sub-in { min-height: 0; overflow: hidden; }
+	.header-sub-list { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; }
+	.header-sub-list > li { display: flex; flex-direction: column; gap: 10px; }
+	.header-sub-2nd { font-size: 22px; font-weight: 700; line-height: 26px; color: #fff; }
+	.header-sub-desc, .header-sub-3rd a { font-size: 18px; font-weight: 500; line-height: 26px; color: #ccc; }
+	.header-sub-3rd { display: flex; flex-direction: column; gap: 10px; }
+	.header-gnb-btn { display: flex; align-items: center; justify-content: center; height: 40px; margin-top: 20px; padding: 0 16px; border-radius: 20px; background: #fff; color: #333; font-size: 15px; font-weight: 700; }
+	.header-gnb-list > li, .header-gnb-btn { opacity: 0; transform: translateY(-12px); transition: opacity .2s ease, transform .2s ease; }
+	.header.is-open :is(.header-gnb-list > li, .header-gnb-btn) { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s cubic-bezier(.22,.8,.3,1); }
+	.header.is-open .header-gnb-list > li:nth-child(1) { transition-delay: .12s; }
+	.header.is-open .header-gnb-list > li:nth-child(2) { transition-delay: .18s; }
+	.header.is-open .header-gnb-list > li:nth-child(3) { transition-delay: .24s; }
+	.header.is-open .header-gnb-list > li:nth-child(4) { transition-delay: .3s; }
+	.header.is-open .header-gnb-btn { transition-delay: .36s; }
 }
 @media (max-width: 1024px) and (prefers-reduced-motion: reduce) {
-	.header-gnb, .header.is-open .header-gnb, .header-menu-btn i, .header-gnb-list li { transition-duration: 0s !important; transition-delay: 0s !important; }
+	.header-gnb, .header.is-open .header-gnb, .header-menu-btn i, .header-gnb-list > li, .header-gnb-btn, .header-gnb-toggle, .header-sub { transition-duration: 0s !important; transition-delay: 0s !important; }
 	.header .header-menu-btn i { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
 
@@ -910,4 +950,58 @@ em { font-style: normal; }
    등장 전에는 박스를 숨겨 둔다(원래 크기로 먼저 보였다가 풀폭으로 튀지 않게). 제목은 기존 reveal 그대로. */
 @media (min-width: 768px) {
 	.main-page .service.reveal:not(.is-svc-in) .service-slide.is-active > .service-card { animation: none; opacity: 0; }
+}
+
+/* =====================================================================
+   서브페이지 공통 (피그마 PC(white) 342:708) — GNB(흰 헤더) + Hero + 본문 + Footer
+   ===================================================================== */
+.sub-page { padding-top: var(--header-h); background: #fff; color: #111; }
+/* Hero: 좌우 100px(최대 1720) 라운드 박스, 사진 + 하늘색 톤(#4487ca 30%) + 좌→우 어두운 그라데이션, 가운데 제목, 아래 탭 바 */
+/* 스크롤 시 가로 100% 로 넓어짐: js initSubHero 가 --hp(0→1) 지정 → 좌우 여백·모서리가 0 으로 */
+.sub-hero { --hero-mx: max(100px, calc(50% - 860px)); --hero-r: 20px; position: relative; overflow: hidden; height: 300px; margin: 0 calc(var(--hero-mx) * (1 - var(--hp, 0))); border-radius: calc(var(--hero-r) * (1 - var(--hp, 0))); color: #fff; background: #1b2633 url('../images/sub-hero-service.jpg') 50% 50% / cover no-repeat; }
+.sub-hero::before, .sub-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.sub-hero::before { background: rgba(68,135,202,.3); }
+.sub-hero::after { background: linear-gradient(97.58deg, rgba(0,0,0,.4) 3.52%, rgba(17,0,0,.1) 96.04%); }
+.sub-hero-title { position: absolute; z-index: 1; left: 50%; top: calc(50% - 52px); transform: translateX(-50%); font-size: 54px; font-weight: 600; line-height: 65px; letter-spacing: -2.16px; text-align: center; white-space: nowrap; }
+.sub-tab { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 70px; display: flex; align-items: center; justify-content: center; }
+/* 글래스 배경은 별도 층(::before) → 등장 시 아래에서 위로 올라옴 */
+.sub-tab::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: sub-tab-bg .8s cubic-bezier(.22,.8,.3,1) .2s both; }
+.sub-tab-list { position: relative; }
+/* 탭은 글래스 배경이 올라온 뒤 왼쪽→오른쪽 차례로 등장 */
+.sub-tab-list li { animation: sub-tab-in .6s cubic-bezier(.22,.8,.3,1) both; animation-delay: calc(.75s + var(--i, 0) * .1s); }
+.sub-tab-list li:nth-child(2) { --i: 1; } .sub-tab-list li:nth-child(3) { --i: 2; } .sub-tab-list li:nth-child(4) { --i: 3; } .sub-tab-list li:nth-child(5) { --i: 4; } .sub-tab-list li:nth-child(6) { --i: 5; }
+/* 스크롤로 탭 바가 GNB 아래에 닿으면 고정(js initSubHero .is-tab-fixed) */
+.sub-hero.is-tab-fixed .sub-tab { position: fixed; z-index: 90; top: var(--header-h); bottom: auto; }
+@keyframes sub-tab-bg { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sub-tab-in { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sub-tab::before, .sub-tab-list li { animation: none; } }
+.sub-tab-list { display: flex; align-items: center; justify-content: space-between; width: 760px; max-width: calc(100% - 40px); }
+.sub-tab-list a { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; font-size: 20px; font-weight: 500; letter-spacing: -.8px; white-space: nowrap; opacity: .85; transition: opacity .2s, color .3s; }
+.sub-tab-list a:hover, .sub-tab-list a:focus-visible { opacity: 1; }
+/* 현재 탭: 하늘색 평행사변형(피그마 Rectangle 9) */
+.sub-tab-list a.is-active { min-width: 180px; font-weight: 600; opacity: 1; background: url('../images/sub-tab-on.svg') 50% 50% / 175.78px 40px no-repeat; }
+/* 고정 상태: 배경 #f9f9f9, 비선택 탭 #111 (선택 탭은 하늘색 배경 + 흰 글자 유지) */
+.sub-hero.is-tab-fixed .sub-tab::before { background: #f9f9f9; }
+.sub-hero.is-tab-fixed .sub-tab-list a:not(.is-active) { color: #111; }
+.sub-content { min-height: 280px; } /* 본문 시안 전: 피그마 Hero 아래~Footer 사이 여백만큼 자리 확보 */
+
+@media (max-width: 1024px) {
+	.sub-hero { --hero-mx: 15px; }
+}
+@media (max-width: 767px) {
+	/* 히어로 세로 확장(220→300), 제목은 탭 바를 뺀 영역의 세로 가운데 */
+	/* 모바일 전용 사진: 같은 원본에서 더 넓게(줌아웃) 자른 컷 */
+	.sub-hero { --tab-h: 56px; height: 300px; background-image: url('../images/sub-hero-service-m.jpg'); }
+	.sub-hero:has(.sub-tab-list li:nth-child(3)) { --tab-h: 100px; }
+	.sub-hero-title { top: calc((100% - var(--tab-h)) / 2 - 23px); font-size: 36px; line-height: 46px; letter-spacing: -1.44px; }
+	.sub-tab { height: var(--tab-h); justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+	.sub-tab::-webkit-scrollbar { display: none; }
+	.sub-tab-list { width: auto; max-width: none; gap: 4px; padding: 0 10px; }
+	.sub-tab-list a { height: 34px; padding: 0 12px; font-size: 16px; letter-spacing: -.5px; }
+	.sub-tab-list a.is-active { min-width: 140px; background-size: 137px 34px; }
+	/* 탭 3개 이상: 2열 2줄 그리드(가로 스크롤 대신) */
+	.sub-tab:has(.sub-tab-list li:nth-child(3)) { justify-content: center; overflow: visible; }
+	.sub-tab-list:has(li:nth-child(3)) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 4px; width: 100%; padding: 0 15px; }
+	.sub-tab-list:has(li:nth-child(3)) a { min-width: 0; }
+	.sub-content { min-height: 160px; }
 }
