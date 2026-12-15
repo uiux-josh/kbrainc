@@ -83,15 +83,21 @@ em { font-style: normal; }
 .header-lang-bar { width: 1px; height: 12px; object-fit: fill; }
 .header-btn { display: flex; align-items: center; height: 30px; padding: 0 16px; border-radius: 15px; background: #fff; color: #333; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .header-menu-btn { display: none; }
-.header-sub, .header-gnb-toggle, .header-gnb-btn { display: none; } /* 모바일 펼침메뉴 전용(≤1024 에서 노출) */
+.header-sub, .header-sub-bg, .header-gnb-toggle, .header-gnb-btn { display: none; } /* 모바일 펼침메뉴 전용(≤1024 에서 노출) */
 .header-sub-3rd a { display: block; } /* li 가 1뎁스 글자 크기(20/30px) 줄높이를 물려받아 간격이 벌어지지 않게 */
 html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 페이지 스크롤 잠금 */
 /* PC 2뎁스 메뉴(피그마 2nd menu 351:1187): 1뎁스에 마우스를 올리면(js .is-on) 헤더 아래 가운데에 흰 레이어로 펼쳐지고,
    헤더는 흰색(.is-gnb-on), 헤더 아래 화면 전체는 살짝 어두워진다(::after). 3뎁스 호버 = 하늘색(#44a4ff) */
 @media (min-width: 1025px) {
-	.header-gnb-list > li { display: flex; align-items: center; height: var(--header-h); } /* 메뉴 칸을 헤더 높이만큼 → 1뎁스에서 레이어로 내려가는 동안 호버가 끊기지 않음 */
-	.header-sub { display: block; position: absolute; z-index: 2; left: 50%; top: calc(100% + 1px); padding: 40px 50px; border-radius: 0 0 10px 10px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.1); color: #111; line-height: normal; opacity: 0; visibility: hidden; transform: translate(-50%, -10px); transition: opacity .2s ease, transform .3s ease, visibility 0s linear .3s; }
-	.header-gnb-list > li.is-on > .header-sub { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .3s ease, transform .4s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
+	.header-gnb-list { gap: 0; margin: 0 -35px; } /* 메뉴 사이 70px 간격을 각 칸 좌우 35px 로 → 옆 메뉴로 옮길 때 빈 틈이 없어 레이어가 닫히지 않음(글자 위치는 그대로) */
+	.header-gnb-list > li { display: flex; align-items: center; height: var(--header-h); padding: 0 35px; } /* 메뉴 칸을 헤더 높이만큼 → 1뎁스에서 레이어로 내려가는 동안 호버가 끊기지 않음 */
+	/* 흰 배경은 공용 판(.header-sub-bg, js 생성) 하나가 담당 → 옆 1뎁스로 옮겨 가면 판은 닫히지 않고 크기·위치만 바뀌고, 안의 메뉴만 교차 페이드.
+	   각 레이어는 자기 1뎁스 가운데 기준(js 가 --sx 계산, 화면 밖으로 나가면 안쪽으로 당김) */
+	.header-sub { display: block; position: absolute; z-index: 3; left: var(--sx, 50%); top: calc(100% + 1px); padding: 40px 50px; color: #111; line-height: normal; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity .15s ease, transform .3s ease, visibility 0s linear .3s; }
+	.header-gnb-list > li.is-on > .header-sub { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease .05s, transform .4s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
+	.header.is-gnb-switch .header-sub { transform: none; } /* 메뉴 간 이동 중엔 위아래 움직임 없이 페이드만 */
+	.header-sub-bg { display: block; position: absolute; z-index: 2; left: 0; top: calc(100% + 1px); width: var(--bw, 0); height: var(--bh, 0); border-radius: 0 0 10px 10px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.1); opacity: 0; visibility: hidden; transform: translate(var(--bx, 0), -10px); transition: opacity .2s ease, transform .3s ease, visibility 0s linear .3s; }
+	.header.is-gnb-on .header-sub-bg { opacity: 1; visibility: visible; transform: translate(var(--bx, 0), 0); transition: opacity .3s ease, transform .45s cubic-bezier(.22, .8, .3, 1), width .45s cubic-bezier(.22, .8, .3, 1), height .45s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
 	.header-sub-list { display: flex; gap: 80px; } /* 열 간격: 피그마 50px → 열이 뭉쳐 보여 80px 로 넓힘 */
 	.header-sub-list > li { display: flex; flex-direction: column; gap: 20px; }
 	.header-sub-2nd { font-size: 18px; font-weight: 600; color: #111; }
@@ -104,7 +110,7 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 	.header.is-gnb-on::after { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
 }
 @media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
-	.header-sub, .header-gnb-list > li.is-on > .header-sub, .header::after { transition: none; }
+	.header-sub, .header-gnb-list > li.is-on > .header-sub, .header::after, .header-sub-bg, .header.is-gnb-on .header-sub-bg { transition: none; }
 }
 /* 헤더 반전(js initHeader .is-light): 헤더 뒤 콘텐츠 배경이 흰색 계열이면 흰 배경 + 검정에 가까운 요소. PC 메뉴 레이어가 열려 있을 때(.is-gnb-on)도 흰 헤더. 모바일 메뉴가 열려 있을 땐 어두운 상태 유지 */
 .header { transition: background .3s, color .3s, border-color .3s; }
@@ -983,6 +989,20 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 /* 고정 상태: 배경 #f9f9f9, 비선택 탭 #111 (선택 탭은 하늘색 배경 + 흰 글자 유지) */
 .sub-hero.is-tab-fixed .sub-tab::before { background: #f9f9f9; }
 .sub-hero.is-tab-fixed .sub-tab-list a:not(.is-active) { color: #111; }
+/* PC: 하늘색 배경은 별도 층(.sub-tab-ind, js initSubHero)이 호버한 탭을 따라 이동. --x = 대상 탭 가운데 */
+.sub-tab-ind { display: none; }
+@media (min-width: 768px) {
+	.sub-tab-list { z-index: 1; }
+	.sub-tab-list a.is-active { background: none; }
+	/* 폭(--w) = 메뉴 글자 폭 + 좌우 여백(첫 메뉴 기준), 가운데 정렬 */
+	.sub-tab-ind { display: block; position: absolute; left: 0; top: 50%; width: var(--w, 175.78px); height: 40px; margin-top: -20px; background: url('../images/sub-tab-on.svg') 0 0 / 100% 100% no-repeat; transform: translateX(calc(var(--x, -999px) - 50%)); transition: transform .4s cubic-bezier(.22,.8,.3,1), width .4s cubic-bezier(.22,.8,.3,1); animation: sub-tab-ind-in .5s ease 1.2s both; }
+	.sub-tab-list a.is-on { opacity: 1; }
+	/* 고정 상태: 하늘색 배경 위 탭만 흰 글자, 나머지(현재 탭 포함) #111 */
+	.sub-hero.is-tab-fixed .sub-tab-list a { color: #111; }
+	.sub-hero.is-tab-fixed .sub-tab-list a.is-on { color: #fff; }
+}
+@keyframes sub-tab-ind-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sub-tab-ind { transition: none; animation: none; } }
 .sub-content { min-height: 280px; } /* 본문 시안 전: 피그마 Hero 아래~Footer 사이 여백만큼 자리 확보 */
 
 @media (max-width: 1024px) {

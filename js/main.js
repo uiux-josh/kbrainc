@@ -261,12 +261,49 @@
 		var gnbItems = $$('.header-gnb-list > li', header);
 		var mqPC = window.matchMedia('(min-width: 1025px)');
 		var gnbTimer = 0;
+		/* 공용 흰 배경 판: 옆 메뉴로 옮겨 가도 닫히지 않고 새 레이어의 크기·위치로 바뀐다 */
+		var subBg = document.createElement('span');
+		subBg.className = 'header-sub-bg';
+		subBg.setAttribute('aria-hidden', 'true');
+		header.appendChild(subBg);
+		var EDGE = 20; /* 레이어가 화면 가장자리에 붙지 않게 남길 최소 여백 */
+		var FREE = 120, PULL = .4; /* 1뎁스 줄 끝에서 FREE(px) 넘게 바깥으로 빠진 만큼의 PULL 비율만큼 안쪽으로 당김 */
+		var placeSub = function (li) { /* 레이어를 1뎁스 가운데 기준으로 놓되, 바깥으로 많이 빠지면 안쪽 보정 + 화면 밖이면 안쪽으로 당김 */
+			var sub = $('.header-sub', li);
+			var hr = header.getBoundingClientRect(), lr = $('.header-gnb-1st', li).getBoundingClientRect();
+			var firstR = $('.header-gnb-1st', gnbItems[0]).getBoundingClientRect(), lastR = $('.header-gnb-1st', gnbItems[gnbItems.length - 1]).getBoundingClientRect();
+			var w = sub.offsetWidth;
+			var x = lr.left + lr.width / 2 - hr.left - w / 2;
+			var outL = (firstR.left - hr.left) - x - FREE, outR = (x + w) - (lastR.right - hr.left) - FREE;
+			if (outL > 0) x += outL * PULL;
+			if (outR > 0) x -= outR * PULL;
+			x = Math.max(EDGE, Math.min(x, header.clientWidth - EDGE - w));
+			sub.style.setProperty('--sx', x + 'px');
+			return { x: x, w: w, h: sub.offsetHeight };
+		};
 		var openGnb = function (li) {
 			window.clearTimeout(gnbTimer);
+			var wasOn = header.classList.contains('is-gnb-on');
+			if (li) {
+				var b = placeSub(li);
+				if (!wasOn) subBg.style.transition = 'none'; /* 처음 열 때는 판을 그 자리·크기로 바로 놓고 아래로 내려오기만 */
+				subBg.style.setProperty('--bx', b.x + 'px');
+				subBg.style.setProperty('--bw', b.w + 'px');
+				subBg.style.setProperty('--bh', b.h + 'px');
+				if (!wasOn) { void subBg.offsetWidth; subBg.style.transition = ''; }
+			}
+			header.classList.toggle('is-gnb-switch', !!li && wasOn);
 			gnbItems.forEach(function (x) { x.classList.toggle('is-on', x === li); });
 			header.classList.toggle('is-gnb-on', !!li);
 		};
-		var closeGnbSoon = function () { window.clearTimeout(gnbTimer); gnbTimer = window.setTimeout(function () { openGnb(null); }, 120); };
+		var closeGnbSoon = function () { window.clearTimeout(gnbTimer); gnbTimer = window.setTimeout(function () { openGnb(null); }, 300); }; /* 옆 메뉴로 옮겨 가는 동안 닫히지 않게 여유 */
+		/* 판이 바뀌는 중에 레이어보다 넓은 판 위로 지나가도 닫히지 않게 */
+		subBg.addEventListener('mouseenter', function () { if (mqPC.matches) window.clearTimeout(gnbTimer); });
+		subBg.addEventListener('mouseleave', function () { if (mqPC.matches) closeGnbSoon(); });
+		window.addEventListener('resize', function () {
+			var on = gnbItems.filter(function (x) { return x.classList.contains('is-on'); })[0];
+			if (on && mqPC.matches) openGnb(on);
+		});
 		gnbItems.forEach(function (li) {
 			if (!$('.header-sub', li)) return;
 			li.addEventListener('mouseenter', function () { if (mqPC.matches) openGnb(li); });
@@ -343,7 +380,47 @@
 			// 탭 바(글래스 배경+3차 메뉴)가 GNB 아래에 닿으면 그 자리에 고정
 			var tabTop = hero.getBoundingClientRect().bottom - tab.offsetHeight;
 			hero.classList.toggle('is-tab-fixed', tabTop <= header.offsetHeight);
+			moveInd(true); // 히어로 폭이 바뀌면 탭 위치도 바뀌므로 하늘색 배경 위치 다시 계산(애니메이션 없이 즉시)
 		};
+		/* PC(768↑): 3차 메뉴 호버 시 하늘색 평행사변형 배경이 따라 이동, 벗어나면 현재 탭으로 복귀 */
+		var list = $('.sub-tab-list', tab);
+		var links = $$('a', list);
+		var active = $('a.is-active', list) || links[0];
+		var target = active;
+		var ind = document.createElement('span');
+		ind.className = 'sub-tab-ind';
+		ind.setAttribute('aria-hidden', 'true');
+		tab.appendChild(ind);
+		// 글자 폭(transform 영향 없음)
+		var textW = function (a) {
+			var r = document.createRange();
+			r.selectNodeContents(a);
+			return r.getBoundingClientRect().width;
+		};
+		var IND_W = 175.78; // 첫 번째 메뉴 기준 배경 폭(피그마) → 좌우 여백 = (배경 폭 - 첫 메뉴 글자 폭) / 2
+		// instant: 스크롤·리사이즈로 탭 위치만 바뀐 경우 → 따라 움직이는 애니메이션 없이 즉시 맞춤
+		var moveInd = function (instant) {
+			if (!target) return;
+			// offset 값은 transform(탭 등장 이동)의 영향을 받지 않아 등장 중에도 최종 위치로 계산됨 → .sub-tab 기준까지 offsetLeft 누적
+			var x = target.offsetWidth / 2;
+			for (var el = target; el && el !== tab; el = el.offsetParent) x += el.offsetLeft;
+			var pad = Math.max(0, (IND_W - textW(links[0])) / 2);
+			if (instant === true) ind.style.transition = 'none';
+			ind.style.setProperty('--x', x + 'px');
+			ind.style.setProperty('--w', (textW(target) + pad * 2) + 'px');
+			if (instant === true) { void ind.offsetWidth; ind.style.transition = ''; }
+			links.forEach(function (a) { a.classList.toggle('is-on', a === target); });
+		};
+		var goTo = function (a) { target = a; moveInd(); };
+		links.forEach(function (a) {
+			a.addEventListener('mouseenter', function () { goTo(a); });
+			a.addEventListener('focus', function () { goTo(a); });
+		});
+		list.addEventListener('mouseleave', function () { goTo(active); });
+		list.addEventListener('focusout', function (e) { if (!list.contains(e.relatedTarget)) goTo(active); });
+		// 웹폰트 로드가 끝나면 탭 폭이 바뀔 수 있어 다시 맞춤
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
+		window.addEventListener('load', moveInd);
 		var req = function () { if (!raf) raf = window.requestAnimationFrame(update); };
 		window.addEventListener('scroll', req, { passive: true });
 		window.addEventListener('resize', req);
