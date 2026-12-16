@@ -300,10 +300,15 @@
 		/* 판이 바뀌는 중에 레이어보다 넓은 판 위로 지나가도 닫히지 않게 */
 		subBg.addEventListener('mouseenter', function () { if (mqPC.matches) window.clearTimeout(gnbTimer); });
 		subBg.addEventListener('mouseleave', function () { if (mqPC.matches) closeGnbSoon(); });
+		/* 닫혀 있는 레이어도 미리 제자리에 놓아 둔다(안 보이는 레이어가 화면 밖으로 삐져나가 가로 넘침을 만들지 않게) */
+		var placeAll = function () { if (mqPC.matches) gnbItems.forEach(function (li) { if ($('.header-sub', li)) placeSub(li); }); };
 		window.addEventListener('resize', function () {
 			var on = gnbItems.filter(function (x) { return x.classList.contains('is-on'); })[0];
 			if (on && mqPC.matches) openGnb(on);
+			placeAll();
 		});
+		placeAll();
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeAll);
 		gnbItems.forEach(function (li) {
 			if (!$('.header-sub', li)) return;
 			li.addEventListener('mouseenter', function () { if (mqPC.matches) openGnb(li); });
@@ -996,6 +1001,49 @@
 		els.forEach(function (el) { el.classList.add('reveal'); io.observe(el); });
 	}
 
+	/* 서브페이지 본문: 요소들이 화면에 들어오면 아래에서 위로 순서대로 떠오른다(한 번만).
+	   같이 들어온 요소끼리는 0.12초씩 차례로. 썸네일 묶음(.svc-cards)은 가운데 겹쳐 있다가 좌우 제자리로 펼쳐짐(css) */
+	function initSubReveal() {
+		var els = $$('.svc-sec :is(.svc-head-title, .svc-head-lead, .svc-cards, .svc-case, .svc-offer-title, .svc-offer-list > li)');
+		if (!els.length || !('IntersectionObserver' in window)) return;
+		var io = new IntersectionObserver(function (entries) {
+			var ins = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+			ins.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; }); // 문서 순서대로
+			ins.forEach(function (el, i) {
+				el.style.setProperty('--sr-delay', (i * .12) + 's');
+				el.classList.add('is-in');
+				io.unobserve(el);
+			});
+		}, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+		els.forEach(function (el) { el.classList.add('sr'); io.observe(el); });
+	}
+
+	/* 제공 서비스 아이콘(얇은 선 SVG): 글자 폭에 따라 칸 위치가 소수점(예: 206.88px)에 놓이면
+	   선이 픽셀 사이에 걸쳐 번지고 찌글거려 보인다 → 화면 픽셀 경계에 딱 맞도록 남는 소수점만큼 살짝 옮긴다 */
+	function initIconSnap() {
+		var icons = $$('.svc-offer-ico');
+		if (!icons.length) return;
+		var snap = function () {
+			var dpr = window.devicePixelRatio || 1;
+			icons.forEach(function (img) {
+				img.style.translate = '';
+				var r = img.getBoundingClientRect();
+				var dx = Math.round(r.left * dpr) / dpr - r.left, dy = Math.round(r.top * dpr) / dpr - r.top;
+				if (Math.abs(dx) > .01 || Math.abs(dy) > .01) img.style.translate = dx.toFixed(3) + 'px ' + dy.toFixed(3) + 'px';
+			});
+		};
+		var raf = 0;
+		var queue = function () { if (!raf) raf = window.requestAnimationFrame(function () { raf = 0; snap(); }); };
+		icons.forEach(function (img) {
+			if (!img.complete) img.addEventListener('load', queue);
+			img.parentNode.addEventListener('transitionend', queue); // 등장(떠오름)이 끝난 뒤 위치 기준으로 다시
+		});
+		window.addEventListener('resize', queue);
+		window.addEventListener('load', queue);
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+		queue();
+	}
+
 	/* PC: #2(어워드)+고객사 로고가 브라우저 한 화면을 가득 채우도록 높이/배율을 맞추고(--award-h, --award-k),
 	   #2·#3 이 화면보다 클 때 아래 끝이 보일 때까지만 올라가고 멈추도록 sticky top 값을 계산한다(--stage-top, --theme-top). #3 이 위로 덮고, 다시 #4 가 #3 을 덮는다. */
 	function initStages() {
@@ -1059,6 +1107,8 @@
 		initCase();
 		initFooter();
 		initReveal();
+		initSubReveal();
+		initIconSnap();
 		initStages();
 		initStageDrift();
 	}

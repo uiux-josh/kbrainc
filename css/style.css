@@ -93,7 +93,7 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 	.header-gnb-list > li { display: flex; align-items: center; height: var(--header-h); padding: 0 35px; } /* 메뉴 칸을 헤더 높이만큼 → 1뎁스에서 레이어로 내려가는 동안 호버가 끊기지 않음 */
 	/* 흰 배경은 공용 판(.header-sub-bg, js 생성) 하나가 담당 → 옆 1뎁스로 옮겨 가면 판은 닫히지 않고 크기·위치만 바뀌고, 안의 메뉴만 교차 페이드.
 	   각 레이어는 자기 1뎁스 가운데 기준(js 가 --sx 계산, 화면 밖으로 나가면 안쪽으로 당김) */
-	.header-sub { display: block; position: absolute; z-index: 3; left: var(--sx, 50%); top: calc(100% + 1px); padding: 40px 50px; color: #111; line-height: normal; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity .15s ease, transform .3s ease, visibility 0s linear .3s; }
+	.header-sub { display: block; position: absolute; z-index: 3; left: var(--sx, 0); top: calc(100% + 1px); padding: 40px 50px; color: #111; line-height: normal; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity .15s ease, transform .3s ease, visibility 0s linear .3s; }
 	.header-gnb-list > li.is-on > .header-sub { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease .05s, transform .4s cubic-bezier(.22, .8, .3, 1), visibility 0s; }
 	.header.is-gnb-switch .header-sub { transform: none; } /* 메뉴 간 이동 중엔 위아래 움직임 없이 페이드만 */
 	.header-sub-bg { display: block; position: absolute; z-index: 2; left: 0; top: calc(100% + 1px); width: var(--bw, 0); height: var(--bh, 0); border-radius: 0 0 10px 10px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.1); opacity: 0; visibility: hidden; transform: translate(var(--bx, 0), -10px); transition: opacity .2s ease, transform .3s ease, visibility 0s linear .3s; }
@@ -487,6 +487,18 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 .footer-address strong { font-weight: 600; color: #999; }
 .footer-links { width: 300px; white-space: nowrap; font-size: 16px; line-height: 26px; color: #999; }
 .footer-links li.is-strong { font-size: 18px; font-weight: 700; line-height: 30px; color: #fff; }
+/* PC/태블릿(≥768): 화면이 좁아지면 각 칸이 글자 폭까지 줄고, 칸 사이 간격도 줄어든다.
+   카피라이트(왼쪽)와 주소(오른쪽) 사이 최소 80px, 주소와 링크 사이 140px(1920) → 50px(1025). 1920 에서는 기존과 같음.
+   그래도 안 들어가는 폭(태블릿 ≤1024)에선 오른쪽 묶음이 아래 줄로 내려감 */
+@media (min-width: 768px) {
+	.footer-top { gap: 40px 80px; }
+	.footer-info { width: auto; flex: 0 0 340px; min-width: 0; } /* 오른쪽 묶음이 먼저 줄고(주소·링크 글자 폭까지), 그래도 모자란 폭(≤1140)에서만 카피라이트가 줄바꿈 */
+	.footer-right { flex: 0 1 780px; gap: clamp(50px, calc(10.06vw - 53px), 140px); } /* 780 = 주소 340 + 간격 140 + 링크 300(기존 폭) */
+	.footer-address { width: auto; flex: 0 1 340px; }
+	.footer-links { width: auto; flex: 0 1 300px; }
+}
+@media (min-width: 768px) and (max-width: 1140px) { .footer-info { flex-shrink: 1; } .footer-top { height: auto; min-height: 312px; } } /* 카피라이트가 두 줄이 되면 높이가 그만큼 늘어남 */
+@media (min-width: 768px) and (max-width: 1024px) { .footer-top { flex-wrap: wrap; } }
 .footer-bottom { position: relative; height: 331px; background: #fff; overflow: hidden; }
 .footer-logo { position: absolute; left: max(100px, calc(50% - 860px)); width: calc(100% - 325px); max-width: 1595px; aspect-ratio: 1595 / 298; top: -10px; }
 .footer-logo img { position: absolute; }
@@ -995,15 +1007,105 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 	.sub-tab-list { z-index: 1; }
 	.sub-tab-list a.is-active { background: none; }
 	/* 폭(--w) = 메뉴 글자 폭 + 좌우 여백(첫 메뉴 기준), 가운데 정렬 */
-	.sub-tab-ind { display: block; position: absolute; left: 0; top: 50%; width: var(--w, 175.78px); height: 40px; margin-top: -20px; background: url('../images/sub-tab-on.svg') 0 0 / 100% 100% no-repeat; transform: translateX(calc(var(--x, -999px) - 50%)); transition: transform .4s cubic-bezier(.22,.8,.3,1), width .4s cubic-bezier(.22,.8,.3,1); animation: sub-tab-ind-in .5s ease 1.2s both; }
+	.sub-tab-ind { display: block; position: absolute; left: 0; top: 50%; width: var(--w, 175.78px); height: 40px; margin-top: -20px; background: url('../images/sub-tab-on.svg') 0 0 / 100% 100% no-repeat; transform: translateX(calc(var(--x, -999px) - 50%)); transition: transform .4s cubic-bezier(.22,.8,.3,1), width .4s cubic-bezier(.22,.8,.3,1); animation: sub-tab-ind-in .9s cubic-bezier(.22,.8,.3,1) 1.1s both; }
 	.sub-tab-list a.is-on { opacity: 1; }
 	/* 고정 상태: 하늘색 배경 위 탭만 흰 글자, 나머지(현재 탭 포함) #111 */
 	.sub-hero.is-tab-fixed .sub-tab-list a { color: #111; }
 	.sub-hero.is-tab-fixed .sub-tab-list a.is-on { color: #fff; }
 }
-@keyframes sub-tab-ind-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .sub-tab-ind { transition: none; animation: none; } }
-.sub-content { min-height: 280px; } /* 본문 시안 전: 피그마 Hero 아래~Footer 사이 여백만큼 자리 확보 */
+/* 첫 등장: 하늘색 배경이 탭 바 왼쪽 끝 밖에서 선택된 탭 자리까지 좌→우로 미끄러져 들어옴(transform 과 따로 노는 translate 사용) */
+@keyframes sub-tab-ind-in { from { opacity: 0; translate: calc(var(--x, 0px) * -1 - 50%) 0; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; } }
+/* 모바일(고정 배경): 선택된 탭 안에서 배경이 왼쪽 밖 → 가운데로 들어옴 */
+@keyframes sub-tab-on-in { from { background-position: -150px 50%; } to { background-position: 50% 50%; } }
+@media (prefers-reduced-motion: reduce) { .sub-tab-ind, .sub-tab-list a.is-active { transition: none; animation: none; } }
+.sub-content { min-height: 280px; }
+
+/* ---------- 서비스 본문 섹션 (피그마 서비스1-1 contents 360:856): 히어로 아래 100px, 푸터 위 245px, 블록 사이 80px ---------- */
+.svc-sec { display: flex; flex-direction: column; align-items: center; gap: 80px; margin: 0 max(100px, calc(50% - 860px)); padding: 100px 0 245px; }
+.svc-head { display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center; }
+.svc-head-title { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.svc-head-title h3 { font-size: 40px; font-weight: 700; line-height: normal; color: #000; }
+.svc-head-en { font-size: 16px; color: #999; line-height: normal; }
+.svc-head-lead { font-size: 30px; font-weight: 500; line-height: 34px; color: #333; }
+/* 고민 카드 3개 */
+.svc-cards { --card-h: 400px; --card-py: 40px; display: flex; gap: 50px; width: 100%; padding: 0 20px; }
+.svc-card { --card-px: clamp(24px, 11.4cqw, 60px); position: relative; container-type: inline-size; flex: 1 1 0; min-width: 0; height: var(--card-h); overflow: hidden; color: #fff; outline: none; } /* 좌우 여백: 카드 폭의 11.4%(526px 일 때 60px) → 좁아질수록 줄어 24px 까지 */
+/* 사진: 모든 카드가 같은 방식(배율 고정, 카드가 좁아지면 좌우만 잘림). 가로 610px(1920 호버 때 가장 넓은 카드 폭) 판에 cover 로 깔고 가운데 정렬 →
+   세로 사진(1번)도 가로 사진처럼 크기는 그대로, 영역만 줄어듦. 카드가 610px 보다 넓으면(태블릿 이하 세로 배치) 카드 폭에 맞춤 */
+.svc-card-img { position: absolute; top: 0; left: 50%; width: max(100%, 610px); height: 100%; object-fit: cover; transform: translateX(-50%); }
+.svc-card::before, .svc-card::after { content: ''; position: absolute; z-index: 1; inset: 0; transition: opacity .5s ease; } /* 사진(img) 위에 쌓이도록 z-index */
+.svc-card::before { background: linear-gradient(180deg, rgba(0,0,0,.3) 2.5%, rgba(0,0,0,.15) 31.3%, rgba(0,0,0,.5) 98.5%); }
+.svc-card.is-dark::before { background: linear-gradient(180deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,.24) 30%, rgba(0,0,0,.8) 100%); }
+.svc-card::after { opacity: 0; background: linear-gradient(180deg, rgba(69,63,232,.16) 0%, rgba(69,63,232,.8) 100%), linear-gradient(180deg, rgba(0,0,0,.54) 0%, rgba(0,0,0,.27) 30%, rgba(0,0,0,.9) 100%); }
+.svc-card-text { position: absolute; z-index: 2; left: var(--card-px); right: var(--card-px); bottom: var(--card-py); font-size: clamp(17px, 4.2cqw, 22px); font-weight: 600; line-height: 1.364; transition: transform .6s cubic-bezier(.22,.8,.3,1); }
+.svc-card-more { position: absolute; z-index: 2; left: var(--card-px); right: var(--card-px); bottom: var(--card-py); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: clamp(18px, 4.6cqw, 24px); font-weight: 700; line-height: 1.25; text-align: center; opacity: 0; transform: translateY(-24px); transition: opacity .3s ease, transform .3s ease; }
+.svc-card-text span { display: inline-block; } /* 문구 단위로 줄바꿈: 한 덩어리가 들어가면 통째로, 넘치면 그 덩어리 안에서 어절 단위로 */
+.svc-card-more img { width: 8px; height: 14px; transform: rotate(90deg); margin: -4px 0; } /* 오른쪽 꺾쇠(8×14)를 90° 돌려 아래 화살표(14×8 → 피그마 12×6 + 선 두께) */
+/* 호버/키보드 포커스: 보라 그라데이션 → 문구는 카드 위쪽으로, '이런 고민이 있다면 ↓' 은 위에서 아래로 내려오며 등장 */
+.svc-card:is(:hover, :focus-visible)::after { opacity: 1; }
+.svc-card:is(:hover, :focus-visible) .svc-card-text { transform: translateY(calc(100% - (var(--card-h) - var(--card-py) * 2))); }
+.svc-card:is(:hover, :focus-visible) .svc-card-more { opacity: 1; transform: none; transition: opacity .5s ease .2s, transform .6s cubic-bezier(.22,.8,.3,1) .2s; }
+/* PC: 호버한 카드는 가로로 늘어나고(flex-grow 1 → 1.25) 나머지 두 장은 그만큼 줄어든다. 사진은 cover 라 늘어난 만큼 더 드러남 */
+@media (min-width: 1025px) {
+	.svc-card { transition: flex-grow .6s cubic-bezier(.22,.8,.3,1); }
+	.svc-card:is(:hover, :focus-visible) { flex-grow: 1.25; }
+	/* 첫 등장: 세 장이 가운데에 좌우로 조금씩 겹쳐 쌓여 있다가(.sr) 묶음이 떠오른 뒤(.is-in) 좌우 제자리로 펼쳐짐 */
+	.svc-cards.sr .svc-card:nth-child(2) { z-index: 2; }
+	.svc-cards.sr .svc-card:nth-child(1) { transform: translateX(calc(100% + 50px - 70px)); }
+	.svc-cards.sr .svc-card:nth-child(3) { transform: translateX(calc(-100% - 50px + 70px)); }
+	.svc-cards.sr.is-in .svc-card:is(:nth-child(1), :nth-child(3)) { transform: none; transition: transform 1s cubic-bezier(.65, 0, .35, 1) calc(var(--sr-delay, 0s) + .5s), flex-grow .6s cubic-bezier(.22,.8,.3,1); }
+}
+@media (prefers-reduced-motion: reduce) { .svc-card, .svc-card::before, .svc-card::after, .svc-card-text, .svc-card-more { transition: none !important; } .svc-cards.sr .svc-card { transform: none !important; } }
+/* 서브 본문 순차 등장(js initSubReveal): 화면에 들어오면 아래에서 위로 떠오름. 같이 들어온 요소는 --sr-delay 만큼 차례로 */
+.sr { opacity: 0; translate: 0 60px; }
+.sr.is-in { opacity: 1; translate: 0 0; transition: opacity .8s ease var(--sr-delay, 0s), translate .9s cubic-bezier(.22, 1, .36, 1) var(--sr-delay, 0s); }
+@media (prefers-reduced-motion: reduce) { .sr { opacity: 1; translate: none; transition: none !important; } }
+/* 적용 예시 */
+.svc-case { display: flex; align-items: center; gap: 20px; height: 80px; padding: 0 50px; border-radius: 40px; background: #37365c; color: #fff; text-align: center; }
+.svc-case-label { display: flex; align-items: center; gap: 4px; font-size: 20px; font-weight: 600; color: #b9b9ff; white-space: nowrap; }
+.svc-case-label img { width: 9.94px; height: 6.91px; margin: 0 -1.5px 0 1.5px; transform: rotate(90deg); } /* 위 삼각형을 90° 돌려 오른쪽(▶) */
+.svc-case strong { font-size: 24px; font-weight: 600; line-height: normal; }
+/* 제공 서비스 */
+.svc-offer { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.svc-offer-title { font-size: 24px; font-weight: 700; line-height: normal; color: var(--purple); }
+.svc-offer-list { display: flex; justify-content: space-between; width: 1200px; max-width: 100%; }
+.svc-offer-list > li { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 24px; text-align: center; }
+@media (min-width: 1025px) and (max-width: 1200px) { .svc-offer-list > li { padding-inline: 0; } } /* 좁은 PC: 칸 좌우 여백을 빼서 네 칸이 화면 안에 들어가게 */
+/* 아이콘: 피그마 icon 프레임(원 배경 + 그림)을 통째로 내보낸 SVG 한 장 → 크기를 바꿔도 원·그림 비율이 그대로이고 조각 사이 어긋남이 없음 */
+.svc-offer-ico { display: block; flex: none; width: 140px; height: 140px; }
+.svc-offer-list strong { margin-bottom: -2px; font-size: 24px; font-weight: 600; line-height: normal; color: #000; white-space: nowrap; }
+.svc-offer-list p { font-size: 16px; line-height: 24px; color: #333; }
+/* 태블릿 이하: 시안 없음 → 카드는 세로로 쌓고, 제공 서비스는 2열 */
+@media (max-width: 1024px) {
+	.svc-sec { gap: 60px; margin: 0 15px; padding: 80px 0 120px; }
+	.svc-cards { flex-direction: column; gap: 20px; padding: 0; }
+	.svc-card { flex: none; }
+	.svc-offer { width: 100%; }
+	.svc-offer-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 0; width: 100%; }
+}
+@media (max-width: 767px) {
+	.svc-sec { gap: 50px; padding: 60px 0 80px; }
+	.svc-head { gap: 20px; }
+	.svc-head-title h3 { font-size: 30px; }
+	.svc-head-en { font-size: 14px; }
+	.svc-head-lead { font-size: 20px; line-height: 28px; }
+	.svc-cards { --card-h: 300px; --card-py: 28px; }
+	.svc-card { --card-px: 24px; }
+	.svc-card-text { font-size: 18px; line-height: 26px; }
+	.svc-card-more { font-size: 20px; line-height: 26px; }
+	/* 좌우 끝 반원(radius 999px). 반원 안쪽으로 글자가 붙지 않게 좌우 여백 40px */
+	.svc-case { flex-direction: column; gap: 6px; height: auto; padding: 18px 40px; border-radius: 999px; }
+	/* '적용 예시' 아래에 아래 방향 화살표(▼) */
+	.svc-case-label { flex-direction: column; gap: 4px; font-size: 16px; }
+	.svc-case-label img { margin: 0; transform: rotate(180deg); }
+	.svc-case strong { font-size: 18px; }
+	.svc-offer-title { font-size: 20px; }
+	.svc-offer-list { column-gap: 12px; }
+	.svc-offer-list > li { min-width: 0; padding: 10px 0; } /* 두 열 제목이 서로 붙지 않게: 열 간격 + 칸 안에서 줄바꿈 */
+	.svc-offer-ico { width: 100px; height: 100px; }
+	.svc-offer-list strong { font-size: 18px; white-space: normal; }
+	.svc-offer-list p { font-size: 14px; line-height: 21px; }
+}
 
 @media (max-width: 1024px) {
 	.sub-hero { --hero-mx: 15px; }
@@ -1018,7 +1120,7 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 	.sub-tab::-webkit-scrollbar { display: none; }
 	.sub-tab-list { width: auto; max-width: none; gap: 4px; padding: 0 10px; }
 	.sub-tab-list a { height: 34px; padding: 0 12px; font-size: 16px; letter-spacing: -.5px; }
-	.sub-tab-list a.is-active { min-width: 140px; background-size: 137px 34px; }
+	.sub-tab-list a.is-active { min-width: 140px; background-size: 137px 34px; animation: sub-tab-on-in .8s cubic-bezier(.22,.8,.3,1) 1.1s both; }
 	/* 탭 3개 이상: 2열 2줄 그리드(가로 스크롤 대신) */
 	.sub-tab:has(.sub-tab-list li:nth-child(3)) { justify-content: center; overflow: visible; }
 	.sub-tab-list:has(li:nth-child(3)) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 4px; width: 100%; padding: 0 15px; }
