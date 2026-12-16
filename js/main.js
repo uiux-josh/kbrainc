@@ -367,6 +367,8 @@
 	/* ---------- 서브페이지 Hero ----------
 	   - 페이지 맨 위(히어로가 GNB 바로 아래)일 때 GNB 하단 1px 선 숨김(.is-line-hidden)
 	   - 스크롤하면 히어로가 좌우 여백·라운드가 줄며 가로 100% 로 넓어지면서 위로 올라감(--hp: 0→1, 스크롤 EXPAND px 동안) */
+	var subHero = null; // initSubHero 가 채움(본문 교체 시 현재 탭 변경용)
+
 	function initSubHero() {
 		var hero = $('.sub-hero');
 		var header = $('[data-header]');
@@ -396,11 +398,17 @@
 		ind.className = 'sub-tab-ind';
 		ind.setAttribute('aria-hidden', 'true');
 		tab.appendChild(ind);
-		// 글자 폭(transform 영향 없음)
+		// 칸 폭을 굵은 글자 기준으로 고정(css a::after) → 선택 탭이 바뀌어도 메뉴명 위치가 움직이지 않음
+		// 메뉴명을 span 으로 감쌈 → 모바일 하늘색 배경이 글자 폭 기준(좌우 일정 여백)으로 붙음(css .sub-tab-txt::before)
+		links.forEach(function (a) {
+			var t = a.textContent.trim();
+			a.setAttribute('data-text', t);
+			if (!$('.sub-tab-txt', a)) { var s = document.createElement('span'); s.className = 'sub-tab-txt'; s.textContent = t; a.textContent = ''; a.appendChild(s); }
+		});
+		// 글자 폭 = 칸 폭 - 좌우 여백(굵은 글자 기준이라 선택 여부와 상관없이 같은 값, transform 영향 없음)
 		var textW = function (a) {
-			var r = document.createRange();
-			r.selectNodeContents(a);
-			return r.getBoundingClientRect().width;
+			var cs = window.getComputedStyle(a);
+			return a.offsetWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
 		};
 		var IND_W = 175.78; // 첫 번째 메뉴 기준 배경 폭(피그마) → 좌우 여백 = (배경 폭 - 첫 메뉴 글자 폭) / 2
 		// instant: 스크롤·리사이즈로 탭 위치만 바뀐 경우 → 따라 움직이는 애니메이션 없이 즉시 맞춤
@@ -409,7 +417,7 @@
 			// offset 값은 transform(탭 등장 이동)의 영향을 받지 않아 등장 중에도 최종 위치로 계산됨 → .sub-tab 기준까지 offsetLeft 누적
 			var x = target.offsetWidth / 2;
 			for (var el = target; el && el !== tab; el = el.offsetParent) x += el.offsetLeft;
-			var pad = Math.max(0, (IND_W - textW(links[0])) / 2);
+			var pad = Math.max(34, (IND_W - textW(links[0])) / 2); // 최소 34px(피그마 글자 좌측 여백): 첫 메뉴명이 긴 경우(위탁운영 220px)도 글자가 배경 안에 들어옴
 			if (instant === true) ind.style.transition = 'none';
 			ind.style.setProperty('--x', x + 'px');
 			ind.style.setProperty('--w', (textW(target) + pad * 2) + 'px');
@@ -417,6 +425,32 @@
 			links.forEach(function (a) { a.classList.toggle('is-on', a === target); });
 		};
 		var goTo = function (a) { target = a; moveInd(); };
+		// 본문 교체(initSubPage) 후 현재 탭을 바꿈 → 하늘색 배경이 새 탭으로 미끄러져 이동
+		subHero = {
+			hero: hero, header: header, tab: tab, links: links,
+			setActive: function (url) {
+				var next = null;
+				links.forEach(function (a) { if (a.href === url) next = a; });
+				if (!next || next === active) return;
+				links.forEach(function (a) {
+					a.classList.toggle('is-active', a === next);
+					if (a === next) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+				});
+				hero.classList.add('is-swapped'); // 모바일: 새 탭 배경 등장을 지연 없이 바로
+				active = next;
+				goTo(next);
+				showActive();
+			}
+		};
+		// 모바일: 탭이 가로 스크롤되는 경우(메뉴명이 긴 위탁운영 등) 현재 탭이 보이도록 가운데로 스크롤
+		var showActive = function () {
+			if (tab.scrollWidth <= tab.clientWidth) return;
+			var x = 0;
+			for (var el = active; el && el !== tab; el = el.offsetParent) x += el.offsetLeft;
+			tab.scrollLeft = x - (tab.clientWidth - active.offsetWidth) / 2;
+		};
+		showActive();
+		window.addEventListener('load', showActive);
 		links.forEach(function (a) {
 			a.addEventListener('mouseenter', function () { goTo(a); });
 			a.addEventListener('focus', function () { goTo(a); });
@@ -723,6 +757,8 @@
 					d.classList.toggle('is-active', on);
 				});
 				var more = $('.btn-more', el); // VIEW MORE 도 설명과 함께 사라졌다 다시 들어온다
+				var cur = menu[state.items[s]] && $('[data-href]', menu[state.items[s]]); // 선택된 메뉴에 연결 페이지가 있으면 VIEW MORE 가 그 페이지로
+				if (more) more.setAttribute('href', cur ? cur.getAttribute('data-href') : 'javascript:void(0)');
 				if (changed && more && !reduce) {
 					more.classList.remove('is-swap');
 					void more.offsetWidth;
@@ -1003,8 +1039,8 @@
 
 	/* 서브페이지 본문: 요소들이 화면에 들어오면 아래에서 위로 순서대로 떠오른다(한 번만).
 	   같이 들어온 요소끼리는 0.12초씩 차례로. 썸네일 묶음(.svc-cards)은 가운데 겹쳐 있다가 좌우 제자리로 펼쳐짐(css) */
-	function initSubReveal() {
-		var els = $$('.svc-sec :is(.svc-head-title, .svc-head-lead, .svc-cards, .svc-case, .svc-offer-title, .svc-offer-list > li)');
+	function initSubReveal(root) {
+		var els = $$('.svc-sec :is(.svc-head-title, .svc-head-lead, .svc-cards, .svc-case, .svc-offer-title, .svc-offer-list > li)', root);
 		if (!els.length || !('IntersectionObserver' in window)) return;
 		var io = new IntersectionObserver(function (entries) {
 			var ins = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
@@ -1018,14 +1054,84 @@
 		els.forEach(function (el) { el.classList.add('sr'); io.observe(el); });
 	}
 
+	/* 서브페이지 3차 메뉴(탭) 이동: 페이지 전체를 새로 열지 않고 다음 페이지의 본문(.sub-content)만 가져와 바꿔 끼운다.
+	   히어로(제목·탭 바)는 그대로 → 하늘색 배경이 새 탭으로 이동. 주소는 history 로 바꿔 새로고침·뒤로가기·링크 공유가 그대로 동작.
+	   헤더 GNB 의 같은 페이지 링크도 같은 방식. 가져오기에 실패하면 평소처럼 페이지 이동 */
+	function initSubPage() {
+		if (!subHero || !window.fetch || !window.DOMParser || !history.pushState) return;
+		var main = $('#container');
+		if (!main || !$('.sub-content', main)) return;
+		var urls = subHero.links.map(function (a) { return a.href; });
+		var cache = {};
+		var busy = false;
+		var load = function (url) {
+			if (!cache[url]) {
+				cache[url] = fetch(url, { credentials: 'same-origin' }).then(function (r) {
+					if (!r.ok) throw new Error(r.status);
+					return r.text();
+				}).catch(function (e) { cache[url] = null; throw e; });
+			}
+			return cache[url];
+		};
+		var wait = function (ms) { return new Promise(function (r) { window.setTimeout(r, ms); }); };
+		var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var swap = function (url, push) {
+			if (busy) return;
+			if (push && url === location.href) return;
+			var cur = $('.sub-content', main);
+			busy = true;
+			subHero.setActive(url); // 탭 표시는 바로 이동
+			cur.classList.add('is-leaving');
+			Promise.all([load(url), wait(reduce ? 0 : 250)]).then(function (res) {
+				var doc = new DOMParser().parseFromString(res[0], 'text/html');
+				var next = doc.querySelector('#container .sub-content');
+				if (!next) throw new Error('no content');
+				next = document.importNode(next, true);
+				// 탭 바가 고정될 만큼 내려와 있었다면 새 본문 시작이 탭 바 바로 아래 오도록 즉시 맞춤(그보다 위면 그대로)
+				var fixedH = subHero.header.offsetHeight + subHero.tab.offsetHeight;
+				var top = cur.getBoundingClientRect().top + window.scrollY - fixedH;
+				cur.parentNode.replaceChild(next, cur);
+				if (push) history.pushState({ sub: 1 }, '', url);
+				document.title = doc.title;
+				if (window.scrollY > top) window.scrollTo(0, top);
+				initSubReveal(next);
+				if (iconSnapWatch) iconSnapWatch(next);
+				var h = $('h3', next);
+				if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+				busy = false;
+			}).catch(function () { location.href = url; });
+		};
+		var match = function (a) {
+			if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return false;
+			return urls.indexOf(a.href) !== -1;
+		};
+		document.addEventListener('click', function (e) {
+			if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+			var a = e.target.closest && e.target.closest('a');
+			if (!match(a)) return;
+			if (subHero.header.classList.contains('is-open')) return; // 모바일 전체 메뉴에서 누른 경우는 평소처럼 이동
+			e.preventDefault();
+			swap(a.href, true);
+		});
+		// 탭에 마우스를 올리면 미리 받아 두어 클릭 시 바로 바뀌게
+		subHero.links.forEach(function (a) {
+			a.addEventListener('mouseenter', function () { if (a.href !== location.href) load(a.href).catch(function () {}); });
+		});
+		history.replaceState({ sub: 1 }, '', location.href);
+		window.addEventListener('popstate', function (e) {
+			if (e.state && e.state.sub && urls.indexOf(location.href) !== -1) swap(location.href, false);
+		});
+	}
+
 	/* 제공 서비스 아이콘(얇은 선 SVG): 글자 폭에 따라 칸 위치가 소수점(예: 206.88px)에 놓이면
 	   선이 픽셀 사이에 걸쳐 번지고 찌글거려 보인다 → 화면 픽셀 경계에 딱 맞도록 남는 소수점만큼 살짝 옮긴다 */
+	var iconSnapWatch = null; // 본문 교체 후 새 아이콘 등록용
+
 	function initIconSnap() {
-		var icons = $$('.svc-offer-ico');
-		if (!icons.length) return;
+		if (!$('.svc-offer-ico')) return;
 		var snap = function () {
 			var dpr = window.devicePixelRatio || 1;
-			icons.forEach(function (img) {
+			$$('.svc-offer-ico').forEach(function (img) {
 				img.style.translate = '';
 				var r = img.getBoundingClientRect();
 				var dx = Math.round(r.left * dpr) / dpr - r.left, dy = Math.round(r.top * dpr) / dpr - r.top;
@@ -1034,10 +1140,14 @@
 		};
 		var raf = 0;
 		var queue = function () { if (!raf) raf = window.requestAnimationFrame(function () { raf = 0; snap(); }); };
-		icons.forEach(function (img) {
-			if (!img.complete) img.addEventListener('load', queue);
-			img.parentNode.addEventListener('transitionend', queue); // 등장(떠오름)이 끝난 뒤 위치 기준으로 다시
-		});
+		iconSnapWatch = function (root) {
+			$$('.svc-offer-ico', root).forEach(function (img) {
+				if (!img.complete) img.addEventListener('load', queue);
+				img.parentNode.addEventListener('transitionend', queue); // 등장(떠오름)이 끝난 뒤 위치 기준으로 다시
+			});
+			queue();
+		};
+		iconSnapWatch(document);
 		window.addEventListener('resize', queue);
 		window.addEventListener('load', queue);
 		if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
@@ -1109,6 +1219,7 @@
 		initReveal();
 		initSubReveal();
 		initIconSnap();
+		initSubPage();
 		initStages();
 		initStageDrift();
 	}
