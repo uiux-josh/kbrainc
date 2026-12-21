@@ -1046,6 +1046,10 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 /* 사진: 모든 카드가 같은 방식(배율 고정, 카드가 좁아지면 좌우만 잘림). 가로 610px(1920 호버 때 가장 넓은 카드 폭) 판에 cover 로 깔고 가운데 정렬 →
    세로 사진(1번)도 가로 사진처럼 크기는 그대로, 영역만 줄어듦. 카드가 610px 보다 넓으면(태블릿 이하 세로 배치) 카드 폭에 맞춤 */
 .svc-card-img { position: absolute; top: 0; left: 50%; width: max(100%, 610px); height: 100%; object-fit: cover; transform: translateX(-50%); }
+/* 머리 위 여백을 넣은 사진(서비스1-3 세번째): 모바일은 그대로, PC(768↑)는 38px 위로 올려 직전(여백 없는 컷)과 머리 위치를 맞춤(높이가 늘어 약 10% 확대) */
+@media (min-width: 768px) { .svc-card-img.is-shift-up { top: -38px; height: calc(100% + 38px); } }
+/* 모바일(767↓): 카드보다 사진이 세로로 커서(610px 판에 cover) 위아래가 잘림 → 기본 가운데 대신 위쪽을 더 보여 사진을 아래로 내림(서비스1-3 첫번째) */
+@media (max-width: 767px) { .svc-card-img.is-m-down { object-position: 50% 10%; } }
 .svc-card::before, .svc-card::after { content: ''; position: absolute; z-index: 1; inset: 0; transition: opacity .5s ease; } /* 사진(img) 위에 쌓이도록 z-index */
 .svc-card::before { background: linear-gradient(180deg, rgba(0,0,0,.3) 2.5%, rgba(0,0,0,.15) 31.3%, rgba(0,0,0,.5) 98.5%); }
 .svc-card:nth-child(2)::before { background: linear-gradient(180deg, rgba(0,0,0,.3) 2.5%, rgba(0,0,0,.15) 31.3%, rgba(0,0,0,.75) 98.5%); } /* 가운데 카드: 사진 아래쪽이 밝아 문구가 묻혀 하단 검정만 50% → 75% */
