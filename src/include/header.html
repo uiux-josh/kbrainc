@@ -12,14 +12,18 @@
 		<ul class="header-gnb-list">
 			<li>
 				<div class="header-gnb-1st"><a href="javascript:void(0)">AX 테마</a><button type="button" class="header-gnb-toggle" aria-expanded="true" aria-controls="gnb-sub-1"><span class="blind">AX 테마 하위메뉴</span></button></div>
-				<div class="header-sub" id="gnb-sub-1"><div class="header-sub-in">
+				<!-- AX 테마(피그마 2nd menu 402:1186): PC 는 왼쪽 2차 메뉴 목록 + 오른쪽에 호버한 2차 메뉴의 이미지·3차 메뉴(js .is-active). 모바일은 다른 메뉴와 같은 목록 -->
+				<div class="header-sub header-sub--theme" id="gnb-sub-1"><div class="header-sub-in">
 					<ul class="header-sub-list">
-						<li><a href="javascript:void(0)" class="header-sub-2nd">AI + CAPABILITY</a>
-							<ul class="header-sub-3rd"><li><a href="javascript:void(0)">맞춤형 AX 교육 서비스</a></li></ul></li>
+						<li class="is-active"><a href="javascript:void(0)" class="header-sub-2nd">AI + CAPABILITY</a>
+							<div class="header-sub-panel"><span class="header-sub-thumb"><img src="images/gnb-ax-capability.jpg" alt=""></span>
+							<ul class="header-sub-3rd"><li><a href="javascript:void(0)">맞춤형 AX 교육 서비스</a></li></ul></div></li>
 						<li><a href="javascript:void(0)" class="header-sub-2nd">AI + CONTENTS</a>
-							<ul class="header-sub-3rd"><li><a href="javascript:void(0)">생성형 AI 기반 온라인 교육 콘텐츠</a></li></ul></li>
+							<div class="header-sub-panel"><span class="header-sub-thumb"><img src="images/gnb-ax-contents.jpg" alt=""></span>
+							<ul class="header-sub-3rd"><li><a href="javascript:void(0)">생성형 AI 기반 온라인 교육 콘텐츠</a></li></ul></div></li>
 						<li><a href="javascript:void(0)" class="header-sub-2nd">AI + PLATFORM</a>
-							<ul class="header-sub-3rd"><li><a href="javascript:void(0)">지능형 통합 교육관리플랫폼</a></li></ul></li>
+							<div class="header-sub-panel"><span class="header-sub-thumb"><img src="images/gnb-ax-platform.jpg" alt=""></span>
+							<ul class="header-sub-3rd"><li><a href="javascript:void(0)">지능형 통합 교육관리플랫폼</a></li></ul></div></li>
 					</ul>
 				</div></div>
 			</li>

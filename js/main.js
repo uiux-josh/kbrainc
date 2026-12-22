@@ -316,6 +316,20 @@
 			li.addEventListener('focusin', function () { if (mqPC.matches) openGnb(li); });
 			li.addEventListener('focusout', function (e) { if (mqPC.matches && !li.contains(e.relatedTarget)) closeGnbSoon(); });
 		});
+		/* AX 테마 레이어: 2차 메뉴에 마우스/포커스 → 그 메뉴를 선택(.is-active, 하늘색)하고 오른쪽 이미지·3차 메뉴를 그 메뉴 것으로 교체.
+		   레이어가 다시 열릴 때는 첫 메뉴로 되돌림 */
+		$$('.header-sub--theme', header).forEach(function (sub) {
+			var items = $$('.header-sub-list > li', sub);
+			var pick = function (li) { items.forEach(function (x) { x.classList.toggle('is-active', x === li); }); };
+			items.forEach(function (li) {
+				var a = $('.header-sub-2nd', li);
+				a.addEventListener('mouseenter', function () { if (mqPC.matches) pick(li); });
+				li.addEventListener('focusin', function () { if (mqPC.matches) pick(li); });
+			});
+			var owner = sub.closest('.header-gnb-list > li');
+			var reset = function () { window.setTimeout(function () { if (!owner.classList.contains('is-on')) pick(items[0]); }, 450); }; /* 닫힘(300ms 대기 + 페이드)이 끝난 뒤 */
+			if (owner) { owner.addEventListener('mouseleave', reset); owner.addEventListener('focusout', reset); }
+		});
 		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && header.classList.contains('is-gnb-on')) openGnb(null); });
 		mqPC.addEventListener('change', function () { openGnb(null); });
 		/* 현재 페이지 1뎁스 표시: <body data-gnb-current="2"> → 2번째 메뉴(.is-current) */

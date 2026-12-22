@@ -51,8 +51,10 @@ em { font-style: normal; }
 
 .btn-more { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 25px; border-radius: 25px; background: rgba(255,255,255,.2); color: #fff; font-size: 20px; font-weight: 500; line-height: 36px; white-space: nowrap; }
 .btn-more img { width: 8px; height: 14px; transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
-.btn-more { transition: background-color .3s ease; }
-.btn-more:hover, .btn-more:focus-visible { background: var(--purple); } /* 불투명 보라 */
+/* 호버: 흰색 반투명 배경은 그대로 두고, 같은 타원(알약) 모양의 보라 배경(::before)이 왼쪽 밖에서 오른쪽으로 밀려 들어와 덮음 */
+.btn-more { position: relative; overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.btn-more::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--purple); transform: translateX(-101%); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.btn-more:hover::before, .btn-more:focus-visible::before { transform: none; }
 .btn-more:hover img, .btn-more:focus-visible img { transform: translateX(5px); }
 .tag-list { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .tag-list li { display: flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 15px; font-size: 16px; font-weight: 500; border: 1px solid #000; white-space: nowrap; }
@@ -106,6 +108,16 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 	.header-sub-3rd a { transition: color .2s; }
 	/* 3차 메뉴 호버: 크기·굵기 그대로 색만 하늘색(흰/검정 레이어 공통) */
 	.header .header-sub-3rd a:is(:hover, :focus-visible) { color: #44a4ff; }
+	/* AX 테마(피그마 402:1186): 왼쪽 2차 메뉴 목록(간격 20) + 60px 띄워 오른쪽에 선택(호버)한 2차 메뉴의 이미지(178×100)·3차 메뉴가 교차 페이드 */
+	.header-sub--theme .header-sub-list { position: relative; flex-direction: column; gap: 20px; min-height: 148px; padding-right: calc(178px + 60px); }
+	.header-sub--theme .header-sub-list > li { display: block; }
+	.header-sub--theme .header-sub-2nd { display: block; transition: color .2s; }
+	.header-sub--theme .header-sub-2nd:is(:hover, :focus-visible) { color: #44a4ff; } /* 하늘색은 호버(포커스) 때만. 오른쪽 이미지는 마지막에 호버한 메뉴 것 유지 */
+	.header-sub-panel { position: absolute; top: 0; right: 0; width: 178px; display: flex; flex-direction: column; gap: 10px; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+	.header-sub--theme .header-sub-list > li.is-active > .header-sub-panel { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+	.header-sub-thumb { display: block; width: 178px; height: 100px; overflow: hidden; background: #eef1f5; } /* 이미지 로딩 전 회색 칸 */
+	.header-sub-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.header-sub--theme .header-sub-3rd a { color: #666; white-space: normal; word-break: keep-all; } /* 이미지 폭(178)을 넘는 메뉴명은 2줄 → 레이어 높이는 2줄 기준(min-height 148)으로 고정해 메뉴를 옮겨도 판 크기 그대로 */
 	.header::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 1px); height: 100vh; background: rgba(0,0,0,.35); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s linear .3s; }
 	.header.is-gnb-on::after { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
 }
@@ -592,6 +604,7 @@ html.is-menu-open { overflow: hidden; } /* 모바일 메뉴 열림 동안 뒤 �
 	.header-sub-2nd { font-size: 22px; font-weight: 700; line-height: 26px; color: #fff; }
 	.header-sub-desc, .header-sub-3rd a { font-size: 18px; font-weight: 500; line-height: 26px; color: #ccc; }
 	.header-sub-3rd { display: flex; flex-direction: column; gap: 10px; }
+	.header-sub-thumb { display: none; } /* AX 테마 이미지는 PC 레이어 전용 → 모바일은 다른 메뉴처럼 2차·3차 목록만 */
 	.header-gnb-btn { display: flex; align-items: center; justify-content: center; height: 40px; margin-top: 20px; padding: 0 16px; border-radius: 20px; background: #fff; color: #333; font-size: 15px; font-weight: 700; }
 	.header-gnb-list > li, .header-gnb-btn { opacity: 0; transform: translateY(-12px); transition: opacity .2s ease, transform .2s ease; }
 	.header.is-open :is(.header-gnb-list > li, .header-gnb-btn) { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s cubic-bezier(.22,.8,.3,1); }
