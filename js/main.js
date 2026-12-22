@@ -277,6 +277,8 @@
 			var outL = (firstR.left - hr.left) - x - FREE, outR = (x + w) - (lastR.right - hr.left) - FREE;
 			if (outL > 0) x += outL * PULL;
 			if (outR > 0) x -= outR * PULL;
+			/* AX 테마 레이어: 1뎁스 메뉴 줄 전체의 가운데에 놓음(첫 메뉴라 왼쪽으로 치우치지 않게) */
+			if (sub.classList.contains('header-sub--theme')) x = (firstR.left + lastR.right) / 2 - hr.left - w / 2;
 			x = Math.max(EDGE, Math.min(x, header.clientWidth - EDGE - w));
 			sub.style.setProperty('--sx', x + 'px');
 			return { x: x, w: w, h: sub.offsetHeight };
